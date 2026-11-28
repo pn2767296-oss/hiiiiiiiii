@@ -281,8 +281,9 @@
             pointer-events: none;
             z-index: 70;
             display: none;
-            transform: translate3d(-50%, -115%, 0);
-            will-change: transform;
+            transform: translate3d(-50%, -50%, 0);
+            will-change: transform, left, top;
+            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
         }
 
         #confettiCanvas {
@@ -1655,7 +1656,6 @@
                 for (let c = 0; c < BB_SIZE; c++) {
                     const cell = bbCells[r][c];
                     const color = bbGrid[r][c];
-                    cell.classList.remove('preview-valid', 'preview-invalid');
                     if (color) {
                         cell.classList.add('filled');
                         cell.style.backgroundColor = color;
@@ -1674,32 +1674,57 @@
                     const tr = startR + r;
                     const tc = startC + c;
                     if (tr < 0 || tr >= BB_SIZE || tc < 0 || tc >= BB_SIZE) return false;
-                    if (bbGrid[tr][tc]) return false;
+                    if (bbGrid[tr][tc] !== null) return false;
                 }
             }
             return true;
         }
 
-        function computeAnchorFromPoint(matrix, clientX, clientY) {
+        function computeAnchorFromPoint(matrix, clientX, clientY, isTouch = false) {
             const boardEl = document.getElementById('bbBoard');
             if (!boardEl) return null;
             const rect = boardEl.getBoundingClientRect();
             const cellW = rect.width / BB_SIZE;
             const cellH = rect.height / BB_SIZE;
-            const liftedY = clientY - Math.max(44, cellH * 1.4);
-            const col = Math.floor((clientX - rect.left) / cellW);
-            const row = Math.floor((liftedY - rect.top) / cellH);
-            const startR = row - Math.floor(matrix.length / 2);
-            const startC = col - Math.floor(matrix[0].length / 2);
-            return { startR, startC };
+            const liftOffset = isTouch ? Math.max(58, cellH * 1.65) : 0;
+            const centerX = clientX;
+            const centerY = clientY - liftOffset;
+
+            const exactStartC = Math.round((centerX - rect.left) / cellW - matrix[0].length / 2);
+            const exactStartR = Math.round((centerY - rect.top) / cellH - matrix.length / 2);
+
+            if (canPlacePiece(matrix, exactStartR, exactStartC)) {
+                return { startR: exactStartR, startC: exactStartC, valid: true };
+            }
+
+            // Bắt dính thông minh trong bán kính 1 ô nếu vị trí gần nhất hợp lệ
+            let bestSnap = null;
+            let bestDist = Infinity;
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (dr === 0 && dc === 0) continue;
+                    const candR = exactStartR + dr;
+                    const candC = exactStartC + dc;
+                    if (!canPlacePiece(matrix, candR, candC)) continue;
+                    const candCenterX = rect.left + (candC + matrix[0].length / 2) * cellW;
+                    const candCenterY = rect.top + (candR + matrix.length / 2) * cellH;
+                    const dist = Math.hypot(centerX - candCenterX, centerY - candCenterY);
+                    if (dist <= cellW * 0.85 && dist < bestDist) {
+                        bestDist = dist;
+                        bestSnap = { startR: candR, startC: candC, valid: true };
+                    }
+                }
+            }
+
+            if (bestSnap) return bestSnap;
+            return { startR: exactStartR, startC: exactStartC, valid: false };
         }
 
-        function updateBoardPreview(matrix, clientX, clientY) {
+        function updateBoardPreview(matrix, clientX, clientY, isTouch = false) {
             clearBoardPreview();
-            const anchor = computeAnchorFromPoint(matrix, clientX, clientY);
+            const anchor = computeAnchorFromPoint(matrix, clientX, clientY, isTouch);
             if (!anchor) return;
-            const { startR, startC } = anchor;
-            const valid = canPlacePiece(matrix, startR, startC);
+            const { startR, startC, valid } = anchor;
             for (let r = 0; r < matrix.length; r++) {
                 for (let c = 0; c < matrix[r].length; c++) {
                     if (!matrix[r][c]) continue;
@@ -1784,8 +1809,9 @@
 
             bbTrayPieces.forEach((piece, slotIndex) => {
                 const slot = document.createElement('div');
-                slot.className = 'piece-slot rounded-2xl bg-slate-900/65 border border-white/10 p-2';
+                slot.className = 'piece-slot rounded-2xl bg-slate-900/65 border border-white/10 p-2 cursor-grab active:cursor-grabbing';
                 if (!piece) {
+                    slot.classList.remove('cursor-grab', 'active:cursor-grabbing');
                     trayEl.appendChild(slot);
                     return;
                 }
@@ -1808,32 +1834,56 @@
                     });
                 });
 
-                const startDrag = (clientX, clientY) => {
-                    activeDrag = { slotIndex, piece, x: clientX, y: clientY };
+                const startDrag = (clientX, clientY, isTouch) => {
+                    activeDrag = { slotIndex, piece, x: clientX, y: clientY, isTouch };
+                    slot.style.opacity = '0.35';
                     const floating = document.getElementById('dragFloatingPiece');
+                    const boardEl = document.getElementById('bbBoard');
                     if (floating) {
                         floating.innerHTML = '';
-                        const clone = gridEl.cloneNode(true);
-                        clone.style.transform = 'scale(1.45)';
-                        floating.appendChild(clone);
+                        const cellPx = boardEl
+                            ? Math.max(22, Math.floor((boardEl.getBoundingClientRect().width - 20) / BB_SIZE) - 4)
+                            : 30;
+                        const dragGrid = document.createElement('div');
+                        dragGrid.style.display = 'grid';
+                        dragGrid.style.gap = '4px';
+                        dragGrid.style.gridTemplateColumns = `repeat(${piece.matrix[0].length}, ${cellPx}px)`;
+
+                        piece.matrix.forEach((row) => {
+                            row.forEach((val) => {
+                                const sq = document.createElement('div');
+                                sq.style.width = `${cellPx}px`;
+                                sq.style.height = `${cellPx}px`;
+                                sq.style.borderRadius = '6px';
+                                if (val) {
+                                    sq.style.backgroundColor = piece.color;
+                                    sq.style.border = '1px solid rgba(255,255,255,0.45)';
+                                    sq.style.boxShadow = 'inset 0 1px 2px rgba(255,255,255,0.4)';
+                                }
+                                dragGrid.appendChild(sq);
+                            });
+                        });
+
+                        const liftOffset = isTouch ? Math.max(58, cellPx * 1.65) : 0;
+                        floating.appendChild(dragGrid);
                         floating.style.display = 'block';
                         floating.style.left = `${clientX}px`;
-                        floating.style.top = `${clientY}px`;
+                        floating.style.top = `${clientY - liftOffset}px`;
                     }
-                    updateBoardPreview(piece.matrix, clientX, clientY);
+                    updateBoardPreview(piece.matrix, clientX, clientY, isTouch);
                 };
 
-                gridEl.addEventListener('mousedown', (e) => {
+                slot.addEventListener('mousedown', (e) => {
                     if (e.button !== 0) return;
                     e.preventDefault();
-                    startDrag(e.clientX, e.clientY);
+                    startDrag(e.clientX, e.clientY, false);
                 });
 
-                gridEl.addEventListener('touchstart', (e) => {
+                slot.addEventListener('touchstart', (e) => {
                     if (!e.touches.length) return;
                     e.preventDefault();
                     const t = e.touches[0];
-                    startDrag(t.clientX, t.clientY);
+                    startDrag(t.clientX, t.clientY, true);
                 }, { passive: false });
 
                 slot.appendChild(gridEl);
@@ -1842,19 +1892,23 @@
         }
 
         function bindGlobalDragEvents() {
-            const moveAt = (clientX, clientY) => {
+            const moveAt = (clientX, clientY, isTouch) => {
                 if (!activeDrag) return;
                 activeDrag.x = clientX;
                 activeDrag.y = clientY;
+                activeDrag.isTouch = isTouch;
                 const floating = document.getElementById('dragFloatingPiece');
+                const boardEl = document.getElementById('bbBoard');
+                const cellPx = boardEl ? boardEl.getBoundingClientRect().width / BB_SIZE : 34;
+                const liftOffset = isTouch ? Math.max(58, cellPx * 1.65) : 0;
                 if (floating) {
                     floating.style.left = `${clientX}px`;
-                    floating.style.top = `${clientY}px`;
+                    floating.style.top = `${clientY - liftOffset}px`;
                 }
-                updateBoardPreview(activeDrag.piece.matrix, clientX, clientY);
+                updateBoardPreview(activeDrag.piece.matrix, clientX, clientY, isTouch);
             };
 
-            const endAt = (clientX, clientY) => {
+            const endAt = (clientX, clientY, isTouch) => {
                 if (!activeDrag) return;
                 const { slotIndex, piece } = activeDrag;
                 activeDrag = null;
@@ -1866,8 +1920,8 @@
                 }
 
                 clearBoardPreview();
-                const anchor = computeAnchorFromPoint(piece.matrix, clientX, clientY);
-                if (anchor && canPlacePiece(piece.matrix, anchor.startR, anchor.startC)) {
+                const anchor = computeAnchorFromPoint(piece.matrix, clientX, clientY, isTouch);
+                if (anchor && anchor.valid && canPlacePiece(piece.matrix, anchor.startR, anchor.startC)) {
                     placePieceAndClearLines(piece, anchor.startR, anchor.startC);
                     bbTrayPieces[slotIndex] = null;
 
@@ -1885,23 +1939,25 @@
                             endWish ? formatWishText(endWish.text) : `Chúc ${recipientName} nghỉ ngơi thư giãn nhé!`
                         );
                     }
+                } else {
+                    renderTrayDom();
                 }
             };
 
-            window.addEventListener('mousemove', (e) => moveAt(e.clientX, e.clientY));
-            window.addEventListener('mouseup', (e) => endAt(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => moveAt(e.clientX, e.clientY, false));
+            window.addEventListener('mouseup', (e) => endAt(e.clientX, e.clientY, false));
 
             window.addEventListener('touchmove', (e) => {
                 if (!activeDrag || !e.touches.length) return;
                 e.preventDefault();
                 const t = e.touches[0];
-                moveAt(t.clientX, t.clientY);
+                moveAt(t.clientX, t.clientY, true);
             }, { passive: false });
 
             window.addEventListener('touchend', (e) => {
                 if (!activeDrag) return;
                 const t = (e.changedTouches && e.changedTouches[0]) || { clientX: activeDrag.x, clientY: activeDrag.y };
-                endAt(t.clientX, t.clientY);
+                endAt(t.clientX, t.clientY, true);
             });
         }
 
