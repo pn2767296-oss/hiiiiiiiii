@@ -634,6 +634,17 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        const __app_id = 'bxh-blbl-web';
+        const __firebase_config = JSON.stringify({
+            apiKey: "AIzaSyA7BFYE8C2zQLZVpTM0xT74MSCEurE6JhQ",
+            authDomain: "bxh-blbl.firebaseapp.com",
+            projectId: "bxh-blbl",
+            storageBucket: "bxh-blbl.firebasestorage.app",
+            messagingSenderId: "792239649489",
+            appId: "1:792239649489:web:4057424336aa607bcb8bf0",
+            measurementId: "G-RVG4ZMP7S8"
+        });
+
         // --- 0. KẾT NỐI ĐỒNG BỘ MÁY CHỦ TRỰC TUYẾN ---
         let cloudDb = null;
         let cloudAuth = null;
@@ -679,8 +690,32 @@
             const countEl = document.getElementById('leaderboardPlayerCount');
             if (!container) return;
 
-            const sorted = [...leaderboardEntries]
-                .filter((item) => item && Number(item.bestScore) > 0)
+            const mergedMap = new Map();
+            leaderboardEntries.forEach((item) => {
+                if (item && Number(item.bestScore) > 0) {
+                    const key = item.uid || `${item.name}_${item.bestScore}`;
+                    mergedMap.set(key, {
+                        uid: item.uid || key,
+                        name: item.name || 'Người chơi ẩn danh',
+                        bestScore: Number(item.bestScore) || 0,
+                        updatedAt: Number(item.updatedAt) || 0
+                    });
+                }
+            });
+
+            if (Number(bbBestScore) > 0) {
+                const selfKey = cloudUserId || 'local_current_player';
+                const existingSelf = mergedMap.get(selfKey);
+                const selfScore = Math.max(Number(bbBestScore) || 0, existingSelf ? Number(existingSelf.bestScore) || 0 : 0);
+                mergedMap.set(selfKey, {
+                    uid: selfKey,
+                    name: hasSavedRecipientName && recipientName ? recipientName : (existingSelf?.name || 'Người chơi ẩn danh'),
+                    bestScore: selfScore,
+                    updatedAt: Date.now()
+                });
+            }
+
+            const sorted = Array.from(mergedMap.values())
                 .sort((a, b) => (Number(b.bestScore) || 0) - (Number(a.bestScore) || 0));
 
             if (countEl) {
@@ -698,7 +733,8 @@
 
             const medals = ['🥇', '🥈', '🥉'];
             container.innerHTML = sorted.map((entry, index) => {
-                const isMe = cloudUserId && entry.uid === cloudUserId;
+                const selfKey = cloudUserId || 'local_current_player';
+                const isMe = entry.uid === selfKey;
                 const rankDisplay = index < 3 ? medals[index] : `#${index + 1}`;
                 const displayName = String(entry.name || 'Người chơi ẩn danh');
                 const scoreFormatted = (Number(entry.bestScore) || 0).toLocaleString('vi-VN');
@@ -777,7 +813,6 @@
                 } catch (_) {}
                 applyRecipientName(recipientName, false);
 
-                // Nếu khung nhập tên đang mở vì cloud tải chậm, tự đóng và chuyển sang chọn chế độ
                 const nameModal = document.getElementById('nameInputModal');
                 if (nameModal && !nameModal.classList.contains('hidden')) {
                     hideNameInputModal();
@@ -1575,7 +1610,6 @@
         async function discoverAllMp3Tracks() {
             const discovered = [];
             try {
-                // Tự động quét mọi file .mp3 trong repo nếu đang chạy trên GitHub Pages (*.github.io)
                 const host = window.location.hostname || '';
                 if (host.endsWith('.github.io')) {
                     const owner = host.split('.')[0];
@@ -1717,7 +1751,6 @@
                 playRandomTrack(true);
             });
             audioEl.addEventListener('error', () => {
-                // Tự động chuyển sang bài kế tiếp nếu 1 file không tồn tại
                 if (TRACK_LIST.length > 1) {
                     const nextIdx = (currentTrackIndex + 1) % TRACK_LIST.length;
                     if (nextIdx !== currentTrackIndex) {
@@ -2442,7 +2475,6 @@
                 return { row: baseRow, col: baseCol, valid: true };
             }
 
-            // Bắt dính thông minh trong bán kính 1 ô xung quanh điểm thả
             const neighbors = [
                 [-1, 0], [1, 0], [0, -1], [0, 1],
                 [-1, -1], [-1, 1], [1, -1], [1, 1]
@@ -2526,7 +2558,6 @@
                 bbScore += placedCells * 10;
                 bbTray[slotIndex] = null;
 
-                // Kiểm tra hàng/cột đầy
                 const fullRows = [];
                 const fullCols = [];
                 for (let r = 0; r < 8; r++) {
@@ -2620,7 +2651,6 @@
             setInterval(() => updateRealtimeClockAndTheme(false), 15000);
         });
 
-        // Gắn các hàm ra window để sự kiện onclick/oninput trên HTML hoạt động với type="module"
         Object.assign(window, {
             toggleMusic,
             playRandomTrack,
