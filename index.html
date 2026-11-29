@@ -454,7 +454,7 @@
             <div class="text-4xl mb-3">🎵</div>
             <h2 class="text-xl font-bold mb-2">Bật nhạc nền thư giãn?</h2>
             <p class="text-sm text-indigo-100/85 mb-5">
-                Trang sẽ phát ngẫu nhiên 1 trong 10 bài nhạc để không gian thêm nhẹ nhàng.
+                Trang sẽ phát ngẫu nhiên 1 bài nhạc để không gian thêm nhẹ nhàng.
             </p>
             <div class="flex gap-3">
                 <button onclick="dismissMusicPrompt(false)" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-semibold transition">
@@ -772,7 +772,17 @@
             if (data.hasSavedRecipientName && typeof data.recipientName === 'string' && data.recipientName.trim()) {
                 recipientName = data.recipientName.trim();
                 hasSavedRecipientName = true;
+                try {
+                    window.localStorage.setItem('wish_recipient_name_v1', recipientName);
+                } catch (_) {}
                 applyRecipientName(recipientName, false);
+
+                // Nếu khung nhập tên đang mở vì cloud tải chậm, tự đóng và chuyển sang chọn chế độ
+                const nameModal = document.getElementById('nameInputModal');
+                if (nameModal && !nameModal.classList.contains('hidden')) {
+                    hideNameInputModal();
+                    showModeSelectModal();
+                }
             }
 
             if (typeof data.volume === 'number' && data.volume >= 0 && data.volume <= 1) {
@@ -897,6 +907,7 @@
         function saveAppSettings() {
             pushStateToCloud();
         }
+
         // --- 3. BỘ SƯU TẬP LỜI CHÚC (ĐỒNG BỘ TRỰC TUYẾN) ---
         let collectedWishes = [];
         let activeCollectionFilter = 'all';
@@ -1335,14 +1346,30 @@
         }
 
         // --- 4. QUẢN LÝ TÊN NGƯỜI NHẬN & CÁC MODAL ---
+        const RECIPIENT_NAME_CACHE_KEY = 'wish_recipient_name_v1';
         let recipientName = 'bạn';
         let hasSavedRecipientName = false;
         let currentMode = null;
 
-        function loadSavedRecipientName() {}
+        function loadSavedRecipientName() {
+            try {
+                const cached = window.localStorage.getItem(RECIPIENT_NAME_CACHE_KEY);
+                if (cached && cached.trim()) {
+                    recipientName = cached.trim();
+                    hasSavedRecipientName = true;
+                    applyRecipientName(recipientName, false);
+                }
+            } catch (_) {}
+        }
 
         function saveRecipientName(name) {
+            const cleaned = String(name || '').trim();
+            if (!cleaned) return;
+            recipientName = cleaned;
             hasSavedRecipientName = true;
+            try {
+                window.localStorage.setItem(RECIPIENT_NAME_CACHE_KEY, cleaned);
+            } catch (_) {}
             pushStateToCloud();
         }
 
