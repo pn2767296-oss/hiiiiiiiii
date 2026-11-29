@@ -377,7 +377,7 @@
                 Chúc bạn buổi tối vui vẻ
             </h1>
             <p id="trackInfoText" class="text-xs text-indigo-200/80 mt-1">
-                Chọn hoặc thêm file nhạc (.mp3) từ máy để phát nhạc nền
+                Đang tự quét nhạc (.mp3) trên GitHub hoặc thêm từ máy...
             </p>
         </div>
 
@@ -443,13 +443,13 @@
     <div id="musicPromptModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
         <div class="glass-panel max-w-sm w-full rounded-3xl p-6 text-center">
             <div class="text-4xl mb-3">🎵</div>
-            <h2 class="text-xl font-bold mb-2">Thêm hoặc bật nhạc nền?</h2>
+            <h2 class="text-xl font-bold mb-2">Bật nhạc nền thư giãn?</h2>
             <p class="text-sm text-indigo-100/85 mb-5">
-                Bạn có thể chọn file nhạc (.mp3) từ máy hoặc bấm nút 🎶 ở thanh trên để thêm nhạc.
+                Phát các file nhạc (.mp3) trên GitHub hoặc nhạc bạn thêm từ máy để thư giãn nhé.
             </p>
             <div class="flex gap-3">
                 <button onclick="dismissMusicPrompt(false)" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-semibold transition">
-                    Bỏ qua
+                    Tắt nhạc
                 </button>
                 <button onclick="dismissMusicPrompt(true)" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:brightness-110 text-sm font-bold shadow-lg transition">
                     Bật nhạc ngay
@@ -1128,11 +1128,18 @@
             }).join('');
         }
 
-        // --- 4. HỆ THỐNG NHẠC NỀN (CHỈ DÙNG NHẠC NGƯỜI DÙNG THÊM VÀO) ---
+        // --- 4. HỆ THỐNG NHẠC NỀN (TỰ ĐỘNG QUÉT NHẠC .MP3 TỪ REPO GITHUB + NHẠC TỪ MÁY) ---
+        const GITHUB_MUSIC_REPO = {
+            owner: 'pn2767296-oss',
+            repo: 'hiiiiiiii',
+            branches: ['main', 'master']
+        };
+
         let musicTracks = [];
         let currentTrackIndex = -1;
         let isMusicPlaying = false;
         let trackSearchQuery = '';
+        let githubMusicLoaded = false;
         const audioEl = document.getElementById('lullabyAudio');
 
         function formatTrackDisplayName(track) {
@@ -1162,18 +1169,83 @@
                 label.textContent = isMusicPlaying ? 'Tắt nhạc' : 'Bật nhạc';
             }
             if (chip) {
-                chip.textContent = currentTrack ? trackName : 'Chọn bài';
+                chip.textContent = currentTrack ? trackName : (musicTracks.length > 0 ? 'Chọn bài' : 'Chưa có nhạc');
             }
             if (infoText) {
                 if (musicTracks.length === 0) {
-                    infoText.textContent = '🎶 Chưa có nhạc hệ thống — Bấm 🎶 > "Thêm .mp3 từ máy" để phát nhạc';
+                    infoText.textContent = githubMusicLoaded
+                        ? '🎶 Chưa thấy file .mp3 trên GitHub — Upload .mp3 lên repo hoặc bấm 🎶 > "Thêm .mp3 từ máy"'
+                        : '🎶 Đang tự quét file nhạc (.mp3) trên GitHub...';
                 } else {
                     infoText.textContent = currentTrack
                         ? `🎶 Đang chọn: ${trackName}.mp3 (${musicTracks.length} bài)`
-                        : `🎶 Có ${musicTracks.length} bài nhạc (.mp3) đã thêm`;
+                        : `🎶 Có ${musicTracks.length} bài nhạc (.mp3) sẵn sàng`;
                 }
             }
             renderTrackPickerList();
+        }
+
+        function mergeRepoTracks(foundTracks) {
+            if (!Array.isArray(foundTracks) || foundTracks.length === 0) return;
+            const existingFiles = new Set(musicTracks.map((t) => String(t.file || t.url).toLowerCase()));
+            const localTracks = musicTracks.filter((t) => t.isLocal);
+            const repoList = musicTracks.filter((t) => !t.isLocal);
+
+            foundTracks.forEach((item) => {
+                const key = String(item.file || item.url).toLowerCase();
+                if (!existingFiles.has(key)) {
+                    existingFiles.add(key);
+                    repoList.push({
+                        title: item.title || item.file.split('/').pop().replace(/\.mp3$/i, ''),
+                        file: item.file,
+                        url: item.url || item.file,
+                        isLocal: false
+                    });
+                }
+            });
+
+            musicTracks = [...localTracks, ...repoList];
+            if (currentTrackIndex < 0 && musicTracks.length > 0) {
+                currentTrackIndex = 0;
+                if (!audioEl.src) {
+                    audioEl.src = musicTracks[0].url || musicTracks[0].file;
+                }
+            }
+            updateTrackUi();
+        }
+
+        async function scanGithubRepositoryMp3() {
+            const { owner, repo, branches } = GITHUB_MUSIC_REPO;
+            for (const branch of branches) {
+                try {
+                    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
+                    const resp = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
+                    if (!resp.ok) continue;
+                    const data = await resp.json();
+                    if (!Array.isArray(data.tree)) continue;
+
+                    const mp3Items = data.tree
+                        .filter((node) => node && node.type === 'blob' && /\.mp3$/i.test(node.path || ''))
+                        .map((node) => {
+                            const safePath = String(node.path).replace(/^\/+/, '');
+                            const encodedPath = safePath.split('/').map(encodeURIComponent).join('/');
+                            const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodedPath}`;
+                            return {
+                                title: safePath.split('/').pop().replace(/\.mp3$/i, ''),
+                                file: safePath,
+                                url: rawUrl
+                            };
+                        });
+
+                    if (mp3Items.length > 0) {
+                        mergeRepoTracks(mp3Items);
+                        githubMusicLoaded = true;
+                        return;
+                    }
+                } catch (_) {}
+            }
+            githubMusicLoaded = true;
+            updateTrackUi();
         }
 
         function renderTrackPickerList() {
@@ -1185,17 +1257,21 @@
                 .filter(({ track }) => !q || formatTrackDisplayName(track).toLowerCase().includes(q));
 
             if (filteredTracks.length === 0) {
-                listEl.innerHTML = `<div class="text-xs text-indigo-200/65 px-2.5 py-2 text-center">${musicTracks.length === 0 ? 'Chưa có bài nhạc nào. Hãy bấm nút bên dưới để thêm .mp3!' : 'Không tìm thấy bài phù hợp'}</div>`;
+                listEl.innerHTML = `<div class="text-xs text-indigo-200/65 px-2.5 py-2 text-center">${musicTracks.length === 0 ? 'Chưa có file .mp3 nào. Hãy upload lên GitHub hoặc thêm từ máy!' : 'Không tìm thấy bài phù hợp'}</div>`;
                 return;
             }
 
             listEl.innerHTML = filteredTracks.map(({ track, idx }) => {
                 const isSelected = idx === currentTrackIndex;
                 const name = formatTrackDisplayName(track);
+                const badgeText = track.isLocal ? 'Máy' : 'GitHub';
+                const badgeCls = track.isLocal
+                    ? 'bg-emerald-400/20 text-emerald-200'
+                    : 'bg-sky-400/20 text-sky-200';
                 return `
                     <button type="button" onclick="selectTrackByIndex(${idx}, true)" class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-medium flex items-center justify-between gap-2 transition ${isSelected ? 'bg-amber-400/25 text-amber-200 border border-amber-300/40' : 'bg-white/5 hover:bg-white/15 text-white border border-transparent'}">
                         <span class="truncate">${isSelected && isMusicPlaying ? '🔊' : '🎵'} ${name}</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-200 shrink-0">Máy</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded ${badgeCls} shrink-0">${badgeText}</span>
                     </button>
                 `;
             }).join('');
@@ -1213,6 +1289,9 @@
             const willOpen = dropdown.classList.contains('hidden');
             dropdown.classList.toggle('hidden');
             if (willOpen) {
+                if (!githubMusicLoaded) {
+                    scanGithubRepositoryMp3();
+                }
                 renderTrackPickerList();
                 const searchInput = document.getElementById('trackSearchInput');
                 if (searchInput) {
@@ -2184,6 +2263,7 @@
             loadBlockBlastState();
             updateRealtimeClockAndTheme(true);
             updateTrackUi();
+            scanGithubRepositoryMp3();
             if (typeof window.initOnlineServerSync === 'function') {
                 window.initOnlineServerSync();
             }
