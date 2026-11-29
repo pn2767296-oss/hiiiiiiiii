@@ -1129,27 +1129,46 @@
         }
 
         // --- 4. HỆ THỐNG NHẠC NỀN (TỰ ĐỘNG QUÉT NHẠC .MP3 TỪ REPO GITHUB + NHẠC TỪ MÁY) ---
-        const GITHUB_MUSIC_REPO = {
-            owner: 'pn2767296-oss',
-            repo: 'hiiiiiiii',
-            branches: ['main', 'master']
-        };
+        function detectGithubRepoConfig() {
+            const defaultConfig = {
+                owner: 'pn2767296-oss',
+                repo: 'nphuccc',
+                branches: ['main', 'master']
+            };
+            try {
+                const host = String(window.location.hostname || '').toLowerCase();
+                const pathParts = String(window.location.pathname || '')
+                    .split('/')
+                    .filter(Boolean);
+                if (host.endsWith('.github.io')) {
+                    const detectedOwner = host.replace(/\.github\.io$/i, '') || defaultConfig.owner;
+                    const detectedRepo = pathParts.length > 0 ? pathParts[0] : `${detectedOwner}.github.io`;
+                    return {
+                        owner: detectedOwner,
+                        repo: detectedRepo,
+                        branches: ['main', 'master']
+                    };
+                }
+            } catch (_) {}
+            return defaultConfig;
+        }
 
+        const GITHUB_MUSIC_REPO = detectGithubRepoConfig();
+        const audioEl = document.getElementById('lullabyAudio');
         let musicTracks = [];
         let currentTrackIndex = -1;
         let isMusicPlaying = false;
         let trackSearchQuery = '';
         let githubMusicLoaded = false;
-        const audioEl = document.getElementById('lullabyAudio');
 
         function formatTrackDisplayName(track) {
             if (!track) return 'Chưa có nhạc';
-            const raw = String(track.title || track.file || 'Bài nhạc')
-                .split('/').pop()
-                .replace(/\.mp3$/i, '')
-                .replace(/[-_]+/g, ' ')
-                .trim();
-            return raw || 'Bài nhạc';
+            const raw = String(track.title || track.file || '').replace(/\.mp3$/i, '');
+            try {
+                return decodeURIComponent(raw).replace(/[-_]+/g, ' ').trim() || raw;
+            } catch (_) {
+                return raw.replace(/[-_]+/g, ' ').trim() || raw;
+            }
         }
 
         function updateTrackUi() {
@@ -1220,27 +1239,50 @@
                 try {
                     const apiUrl = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
                     const resp = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
-                    if (!resp.ok) continue;
-                    const data = await resp.json();
-                    if (!Array.isArray(data.tree)) continue;
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        if (Array.isArray(data.tree)) {
+                            const mp3Items = data.tree
+                                .filter((node) => node && node.type === 'blob' && /\.mp3$/i.test(node.path || ''))
+                                .map((node) => {
+                                    const safePath = String(node.path).replace(/^\/+/, '');
+                                    const encodedPath = safePath.split('/').map(encodeURIComponent).join('/');
+                                    const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodedPath}`;
+                                    return {
+                                        title: safePath.split('/').pop().replace(/\.mp3$/i, ''),
+                                        file: safePath,
+                                        url: rawUrl
+                                    };
+                                });
 
-                    const mp3Items = data.tree
-                        .filter((node) => node && node.type === 'blob' && /\.mp3$/i.test(node.path || ''))
-                        .map((node) => {
-                            const safePath = String(node.path).replace(/^\/+/, '');
-                            const encodedPath = safePath.split('/').map(encodeURIComponent).join('/');
-                            const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodedPath}`;
-                            return {
-                                title: safePath.split('/').pop().replace(/\.mp3$/i, ''),
-                                file: safePath,
-                                url: rawUrl
-                            };
-                        });
+                            if (mp3Items.length > 0) {
+                                mergeRepoTracks(mp3Items);
+                                githubMusicLoaded = true;
+                                return;
+                            }
+                        }
+                    }
+                } catch (_) {}
 
-                    if (mp3Items.length > 0) {
-                        mergeRepoTracks(mp3Items);
-                        githubMusicLoaded = true;
-                        return;
+                try {
+                    const contentsUrl = `https://api.github.com/repos/${owner}/${repo}/contents?ref=${branch}`;
+                    const cResp = await fetch(contentsUrl, { headers: { Accept: 'application/vnd.github+json' } });
+                    if (cResp.ok) {
+                        const items = await cResp.json();
+                        if (Array.isArray(items)) {
+                            const directMp3 = items
+                                .filter((entry) => entry && entry.type === 'file' && /\.mp3$/i.test(entry.name || ''))
+                                .map((entry) => ({
+                                    title: String(entry.name).replace(/\.mp3$/i, ''),
+                                    file: entry.name,
+                                    url: entry.download_url || `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodeURIComponent(entry.name)}`
+                                }));
+                            if (directMp3.length > 0) {
+                                mergeRepoTracks(directMp3);
+                                githubMusicLoaded = true;
+                                return;
+                            }
+                        }
                     }
                 } catch (_) {}
             }
