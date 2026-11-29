@@ -813,6 +813,14 @@
 
             if (typeof data.bbBestScore === 'number') {
                 bbBestScore = Math.max(bbBestScore, data.bbBestScore);
+                try {
+                    window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
+                        board: bbBoard,
+                        tray: bbTray,
+                        score: bbScore,
+                        bestScore: bbBestScore
+                    }));
+                } catch (_) {}
             }
             if (typeof data.bbBoardJson === 'string' && typeof data.bbTrayJson === 'string') {
                 try {
@@ -822,6 +830,15 @@
                         bbBoard = parsedBoard;
                         bbTray = Array.isArray(parsedTray) && parsedTray.length === 3 ? parsedTray : bbTray;
                         bbScore = Number(data.bbScore) || 0;
+                        bbBestScore = Math.max(bbBestScore, Number(data.bbBestScore) || 0);
+                        try {
+                            window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
+                                board: bbBoard,
+                                tray: bbTray,
+                                score: bbScore,
+                                bestScore: bbBestScore
+                            }));
+                        } catch (_) {}
                         if (bbInitialized) {
                             syncBoardDom();
                             renderBbTray();
@@ -2163,6 +2180,7 @@
         let bbInitialized = false;
         let bbCellEls = [];
         let bbDragState = null;
+        const BB_STORAGE_KEY = 'bb_game_progress_v1';
 
         function createEmptyBoard() {
             return Array.from({ length: 8 }, () => Array(8).fill(null));
@@ -2180,10 +2198,34 @@
 
         function saveBlockBlastState() {
             if (bbScore > bbBestScore) bbBestScore = bbScore;
+            try {
+                window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
+                    board: bbBoard,
+                    tray: bbTray,
+                    score: bbScore,
+                    bestScore: bbBestScore
+                }));
+            } catch (_) {}
             pushStateToCloud();
         }
 
         function loadBlockBlastState() {
+            try {
+                const raw = window.localStorage.getItem(BB_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.board) && parsed.board.length === 8) {
+                        bbBoard = parsed.board;
+                        bbTray = Array.isArray(parsed.tray) && parsed.tray.length === 3 ? parsed.tray : [null, null, null];
+                        if (bbTray.every((p) => p === null)) {
+                            refillBbTray();
+                        }
+                        bbScore = Number(parsed.score) || 0;
+                        bbBestScore = Math.max(bbBestScore, Number(parsed.bestScore) || 0, bbScore);
+                        return true;
+                    }
+                }
+            } catch (_) {}
             return Array.isArray(bbBoard) && bbBoard.length === 8;
         }
 
@@ -2568,6 +2610,8 @@
             loadAppSettings();
             loadSavedRecipientName();
             loadCollectedWishes();
+            loadBlockBlastState();
+            updateBbScoreUI();
             initOnlineServerSync();
             discoverAllMp3Tracks();
             createStarfield();
