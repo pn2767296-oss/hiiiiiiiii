@@ -314,7 +314,6 @@
     <div id="dragFloatingPiece"></div>
     <audio id="lullabyAudio" preload="none"></audio>
 
-    <!-- Thanh công cụ phía trên -->
     <header class="relative z-30 max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button id="musicToggleBtn" onclick="toggleMusic()" class="px-3 py-2 rounded-full bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
@@ -372,7 +371,6 @@
         </div>
     </header>
 
-    <!-- Nội dung chính -->
     <main class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 pt-4 pb-12">
         <div class="text-center mb-5 sm:mb-7">
             <h1 id="mainHeading" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow">
@@ -383,7 +381,6 @@
             </p>
         </div>
 
-        <!-- Chế độ 1: 9 hộp quà bí mật -->
         <section id="boxModeSection" class="hidden">
             <div class="text-center mb-4">
                 <p id="boxStatusBanner" class="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-amber-200 font-medium">
@@ -393,7 +390,6 @@
             <div id="giftGrid" class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-3xl mx-auto"></div>
         </section>
 
-        <!-- Chế độ 2: Vòng quay 20 ô lời chúc -->
         <section id="wheelModeSection" class="hidden flex flex-col items-center">
             <p id="wheelStatusBanner" class="mb-4 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-amber-200 font-medium text-center">
                 🎡 Vòng quay 20 lời chúc ngẫu nhiên — Bạn có 1 lượt quay duy nhất!
@@ -413,7 +409,6 @@
             </div>
         </section>
 
-        <!-- Chế độ 3: Xếp hình Block Blast 8x8 -->
         <section id="blockBlastSection" class="hidden max-w-md mx-auto">
             <div class="glass-panel rounded-3xl p-4 sm:p-5">
                 <div class="flex items-center justify-between mb-3">
@@ -435,10 +430,7 @@
                     </div>
                 </div>
 
-                <!-- Bàn cờ 8x8 -->
                 <div id="bbBoard" class="grid grid-cols-8 gap-1.5 p-2.5 rounded-2xl bg-slate-950/75 border border-white/10"></div>
-
-                <!-- 3 khối gạch để kéo thả -->
                 <div id="bbTray" class="grid grid-cols-3 gap-2 mt-4"></div>
 
                 <p class="text-[11px] text-center text-indigo-200/75 mt-3">
@@ -448,7 +440,6 @@
         </section>
     </main>
 
-    <!-- Modal 1: Nhắc bật nhạc -->
     <div id="musicPromptModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
         <div class="glass-panel max-w-sm w-full rounded-3xl p-6 text-center">
             <div class="text-4xl mb-3">🎵</div>
@@ -467,7 +458,6 @@
         </div>
     </div>
 
-    <!-- Modal 2: Nhập tên người nhận -->
     <div id="nameInputModal" class="hidden opacity-0 fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
         <form id="nameInputForm" onsubmit="handleNameSubmit(event)" class="glass-panel max-w-sm w-full rounded-3xl p-6 text-center">
             <div class="text-4xl mb-3">✨</div>
@@ -482,7 +472,6 @@
         </form>
     </div>
 
-    <!-- Modal 3: Chọn chế độ -->
     <div id="modeSelectModal" class="hidden opacity-0 fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
         <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center">
             <div class="text-3xl mb-2">🌟 🎡 🎁 🧩</div>
@@ -512,7 +501,6 @@
         </div>
     </div>
 
-    <!-- Modal 4: Cài đặt (Âm lượng, FPS, Đổi tên) -->
     <div id="settingsModal" class="hidden opacity-0 fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
         <div class="glass-panel max-w-md w-full rounded-3xl p-5 sm:p-6">
             <div class="flex items-center justify-between mb-4">
@@ -525,7 +513,6 @@
                 </button>
             </div>
 
-            <!-- Đổi tên hiển thị -->
             <div class="mb-4 p-3.5 rounded-2xl bg-white/5 border border-white/10">
                 <label for="settingsNameInput" class="block text-xs font-bold uppercase tracking-wider text-amber-200 mb-2">
                     ✏️ Tên hiển thị
@@ -539,7 +526,6 @@
                 <p id="settingsNameFeedback" class="hidden text-xs text-emerald-300 mt-1.5"></p>
             </div>
 
-            <!-- Âm lượng -->
             <div class="mb-4 p-3.5 rounded-2xl bg-white/5 border border-white/10">
                 <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">
                     <span>🔊 Âm lượng nhạc</span>
@@ -548,7 +534,6 @@
                 <input id="volumeSlider" type="range" min="0" max="100" value="75" oninput="handleVolumeSliderChange(this.value)" class="w-full accent-amber-400 cursor-pointer">
             </div>
 
-            <!-- Giới hạn FPS -->
             <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
                 <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">
                     <span>⚡ Giới hạn FPS (Chống nóng máy)</span>
@@ -564,7 +549,6 @@
         </div>
     </div>
 
-    <!-- Modal 5: Bộ sưu tập lời chúc -->
     <div id="collectionModal" class="hidden opacity-0 fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
         <div class="glass-panel max-w-lg w-full rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between mb-2">
@@ -592,7 +576,6 @@
         </div>
     </div>
 
-    <!-- Modal 6: Bảng xếp hạng Block Blast thời gian thực -->
     <div id="leaderboardModal" class="hidden opacity-0 fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
         <div class="glass-panel max-w-md w-full rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between mb-1.5">
@@ -616,7 +599,6 @@
         </div>
     </div>
 
-    <!-- Toast thông báo lời chúc nổi bật -->
     <div id="wishToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] glass-panel rounded-2xl p-4 border border-amber-300/40">
         <div class="flex items-start justify-between gap-3">
             <div>
@@ -631,7 +613,6 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const __app_id = 'bxh-blbl-web';
@@ -645,18 +626,30 @@
             measurementId: "G-RVG4ZMP7S8"
         });
 
-        // --- 0. KẾT NỐI ĐỒNG BỘ MÁY CHỦ TRỰC TUYẾN ---
+        const CLIENT_DEVICE_ID_KEY = 'wish_public_client_id_v1';
         let cloudDb = null;
-        let cloudAuth = null;
         let cloudUserId = null;
         let leaderboardEntries = [];
         const cloudAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        function getOrCreatePublicClientId() {
+            try {
+                const existing = window.localStorage.getItem(CLIENT_DEVICE_ID_KEY);
+                if (existing && existing.trim()) return existing.trim();
+                const generated = `player_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+                window.localStorage.setItem(CLIENT_DEVICE_ID_KEY, generated);
+                return generated;
+            } catch (_) {
+                return `player_${Math.random().toString(36).slice(2, 12)}`;
+            }
+        }
 
         function updateCloudStatusBadge(text, isOnline = true) {
             const badge = document.getElementById('cloudSyncBadge');
             const label = document.getElementById('cloudSyncText');
             if (!badge || !label) return;
             label.textContent = text;
+            badge.title = text;
             badge.className = isOnline
                 ? 'px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200 hidden sm:inline-flex items-center gap-1'
                 : 'px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-300/30 text-[11px] font-semibold text-amber-200 hidden sm:inline-flex items-center gap-1';
@@ -678,7 +671,7 @@
             try {
                 await setDoc(lbRef, {
                     uid: cloudUserId,
-                    name: hasSavedRecipientName && recipientName ? recipientName : 'Người chơi ẩn danh',
+                    name: hasSavedRecipientName && recipientName ? recipientName : 'Người chơi',
                     bestScore: Number(bbBestScore) || 0,
                     updatedAt: Date.now()
                 }, { merge: true });
@@ -696,7 +689,7 @@
                     const key = item.uid || `${item.name}_${item.bestScore}`;
                     mergedMap.set(key, {
                         uid: item.uid || key,
-                        name: item.name || 'Người chơi ẩn danh',
+                        name: item.name || 'Người chơi',
                         bestScore: Number(item.bestScore) || 0,
                         updatedAt: Number(item.updatedAt) || 0
                     });
@@ -709,7 +702,7 @@
                 const selfScore = Math.max(Number(bbBestScore) || 0, existingSelf ? Number(existingSelf.bestScore) || 0 : 0);
                 mergedMap.set(selfKey, {
                     uid: selfKey,
-                    name: hasSavedRecipientName && recipientName ? recipientName : (existingSelf?.name || 'Người chơi ẩn danh'),
+                    name: hasSavedRecipientName && recipientName ? recipientName : (existingSelf?.name || 'Người chơi'),
                     bestScore: selfScore,
                     updatedAt: Date.now()
                 });
@@ -736,7 +729,7 @@
                 const selfKey = cloudUserId || 'local_current_player';
                 const isMe = entry.uid === selfKey;
                 const rankDisplay = index < 3 ? medals[index] : `#${index + 1}`;
-                const displayName = String(entry.name || 'Người chơi ẩn danh');
+                const displayName = String(entry.name || 'Người chơi');
                 const scoreFormatted = (Number(entry.bestScore) || 0).toLocaleString('vi-VN');
                 return `
                     <div class="p-3 rounded-2xl border flex items-center justify-between gap-3 ${isMe ? 'bg-amber-400/15 border-amber-300/45' : 'bg-white/5 border-white/10'}">
@@ -797,8 +790,9 @@
                 }, { merge: true });
                 await syncLeaderboardRecord();
                 updateCloudStatusBadge('Đã đồng bộ Online', true);
-            } catch (_) {
-                updateCloudStatusBadge('Lỗi đồng bộ', false);
+            } catch (err) {
+                const reason = err?.code ? `Lỗi (${err.code})` : 'Lỗi ghi Firestore';
+                updateCloudStatusBadge(reason, false);
             }
         }
 
@@ -892,19 +886,9 @@
                 }
                 const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
-                cloudAuth = getAuth(app);
                 cloudDb = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(cloudAuth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(cloudAuth);
-                }
-
-                const user = cloudAuth.currentUser;
-                if (!user) return;
-                cloudUserId = user.uid;
-                updateCloudStatusBadge('Máy chủ Online', true);
+                cloudUserId = getOrCreatePublicClientId();
+                updateCloudStatusBadge('Đang kiểm tra DB...', true);
 
                 const ref = getUserStateDocRef();
                 if (!ref) return;
@@ -912,6 +896,7 @@
                 const snap = await getDoc(ref);
                 if (snap.exists()) {
                     applyCloudSnapshotData(snap.data());
+                    updateCloudStatusBadge('Máy chủ Online', true);
                 } else {
                     await pushStateToCloud();
                 }
@@ -919,9 +904,11 @@
                 onSnapshot(ref, (docSnap) => {
                     if (docSnap.exists()) {
                         applyCloudSnapshotData(docSnap.data());
+                        updateCloudStatusBadge('Máy chủ Online', true);
                     }
-                }, () => {
-                    updateCloudStatusBadge('Mất kết nối tạm', false);
+                }, (err) => {
+                    const reason = err?.code ? `Lỗi (${err.code})` : 'Chặn quyền DB';
+                    updateCloudStatusBadge(reason, false);
                 });
 
                 const lbColRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'blockBlastLeaderboard');
@@ -932,7 +919,7 @@
                         if (d) {
                             list.push({
                                 uid: d.uid || docItem.id,
-                                name: d.name || 'Người chơi ẩn danh',
+                                name: d.name || 'Người chơi',
                                 bestScore: Number(d.bestScore) || 0,
                                 updatedAt: Number(d.updatedAt) || 0
                             });
@@ -941,8 +928,9 @@
                     leaderboardEntries = list;
                     renderLeaderboardList();
                 }, () => {});
-            } catch (_) {
-                updateCloudStatusBadge('Ngoại tuyến', false);
+            } catch (err) {
+                const reason = err?.code ? `Lỗi (${err.code})` : 'Ngoại tuyến';
+                updateCloudStatusBadge(reason, false);
             }
         }
 
@@ -1284,6 +1272,37 @@
             return result;
         }
 
+        let recipientName = 'bạn';
+        let hasSavedRecipientName = false;
+
+        function applyRecipientName(name, shouldSave = true) {
+            const cleaned = String(name || '').trim() || 'bạn';
+            recipientName = cleaned;
+            if (shouldSave) {
+                hasSavedRecipientName = true;
+                try {
+                    window.localStorage.setItem('wish_recipient_name_v1', recipientName);
+                } catch (_) {}
+                pushStateToCloud();
+            }
+
+            const titleText = activePeriod.titleTemplate.replace(/\{name\}/g, recipientName);
+            const headingText = activePeriod.headingTemplate.replace(/\{name\}/g, recipientName);
+            const subtitleText = activePeriod.subtitlePrompt.replace(/\{name\}/g, recipientName);
+
+            document.title = titleText;
+            const headingEl = document.getElementById('mainHeading');
+            if (headingEl) headingEl.textContent = headingText;
+
+            const subtitleEl = document.getElementById('modeGreetingSubtitle');
+            if (subtitleEl) subtitleEl.textContent = subtitleText;
+
+            const settingsNameInput = document.getElementById('settingsNameInput');
+            if (settingsNameInput && hasSavedRecipientName) {
+                settingsNameInput.value = recipientName;
+            }
+        }
+
         function updateRealtimeClockAndTheme(forceRefresh = false) {
             const now = new Date();
             const hh = String(now.getHours()).padStart(2, '0');
@@ -1302,35 +1321,59 @@
                 document.documentElement.style.setProperty('--night-mid', activePeriod.palette.mid);
                 document.documentElement.style.setProperty('--night-bottom', activePeriod.palette.bottom);
                 applyRecipientName(recipientName, false);
+                if (boxInitialized && !boxOpenedInSession) {
+                    initGiftBoxes(true);
+                }
+                if (wheelInitialized && !wheelSpunInSession) {
+                    drawWheel(wheelRotation);
+                }
             }
         }
 
         function updateCollectionBadge() {
             const badge = document.getElementById('collectionCountBadge');
-            if (badge) {
-                badge.textContent = String(collectedWishes.length);
+            const progress = document.getElementById('collectionProgressText');
+            if (badge) badge.textContent = String(collectedWishes.length);
+            if (progress) {
+                progress.textContent = `Đã sưu tầm ${collectedWishes.length} / 4.000 lời chúc (1.000 câu mỗi buổi)`;
             }
         }
 
-        function addWishToCollection(wishObj, sourceLabel = 'Hộp quà') {
-            if (!wishObj || !wishObj.id) return false;
+        function collectWish(wishObj, sourceLabel = 'Lời chúc') {
+            if (!wishObj) return;
+            const formattedText = formatWishText(wishObj.template);
             const exists = collectedWishes.some((item) => item.id === wishObj.id);
             if (!exists) {
-                const periodInfo = TIME_PERIODS[wishObj.periodKey] || activePeriod;
                 collectedWishes.unshift({
                     id: wishObj.id,
                     number: wishObj.number,
-                    periodKey: wishObj.periodKey,
-                    periodLabel: periodInfo.label,
-                    periodIcon: periodInfo.icon,
+                    periodKey: wishObj.periodKey || activePeriod.key,
                     template: wishObj.template,
-                    source: sourceLabel,
-                    collectedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                    savedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                 });
                 saveCollectedWishes();
-                return true;
             }
-            return false;
+            showWishToast(`${sourceLabel} #${wishObj.number}`, formattedText);
+        }
+
+        let toastTimer = null;
+        function showWishToast(title, body) {
+            const toast = document.getElementById('wishToast');
+            const titleEl = document.getElementById('wishToastTitle');
+            const bodyEl = document.getElementById('wishToastBody');
+            if (!toast || !titleEl || !bodyEl) return;
+            titleEl.textContent = title;
+            bodyEl.textContent = body;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                hideWishToast();
+            }, 6500);
+        }
+
+        function hideWishToast() {
+            const toast = document.getElementById('wishToast');
+            if (toast) toast.classList.add('hidden');
         }
 
         function openCollectionModal() {
@@ -1356,8 +1399,8 @@
         function setCollectionFilter(filterKey) {
             activeCollectionFilter = filterKey;
             document.querySelectorAll('.col-filter-btn').forEach((btn) => {
-                const isMatch = btn.getAttribute('data-filter') === filterKey;
-                btn.className = isMatch
+                const isActive = btn.getAttribute('data-filter') === filterKey;
+                btn.className = isActive
                     ? 'col-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-400 text-slate-950 transition'
                     : 'col-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-white hover:bg-white/20 transition';
             });
@@ -1366,173 +1409,1020 @@
 
         function renderCollectionList() {
             const container = document.getElementById('collectionListContainer');
-            const progressEl = document.getElementById('collectionProgressText');
             if (!container) return;
-
-            if (progressEl) {
-                progressEl.textContent = `Đã sưu tầm ${collectedWishes.length.toLocaleString('vi-VN')} / 4.000 lời chúc (1.000 câu mỗi buổi)`;
-            }
-
             const filtered = activeCollectionFilter === 'all'
                 ? collectedWishes
                 : collectedWishes.filter((item) => item.periodKey === activeCollectionFilter);
 
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-8 px-4 rounded-2xl bg-white/5 border border-white/10 text-indigo-200/80 text-xs sm:text-sm">
-                        Chưa có lời chúc nào trong mục này. Hãy mở hộp quà, quay vòng quay hoặc chơi Block Blast để sưu tầm nhé! ✨
+                    <div class="text-center py-8 px-4 rounded-2xl bg-white/5 border border-white/10 text-indigo-200/75 text-xs sm:text-sm">
+                        Chưa có lời chúc nào trong mục này. Hãy mở hộp quà, quay vòng quay hoặc xóa hàng/cột trong Block Blast để sưu tầm nhé! ✨
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = filtered.map((item) => `
-                <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-                    <div class="flex items-center justify-between text-[11px] text-amber-300 font-bold mb-1">
-                        <span>${item.periodIcon} ${item.periodLabel} • #${item.number}/1000</span>
-                        <span class="text-indigo-200/70 font-medium">${item.source} • ${item.collectedAt}</span>
+            container.innerHTML = filtered.map((item) => {
+                const pInfo = TIME_PERIODS[item.periodKey] || TIME_PERIODS.night;
+                return `
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                        <div class="flex items-center justify-between text-[11px] text-amber-300 font-semibold mb-1">
+                            <span>${pInfo.icon} ${pInfo.label} • #${item.number}</span>
+                            <span class="text-indigo-200/65">${item.savedAt || ''}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-white leading-relaxed">${formatWishText(item.template)}</p>
                     </div>
-                    <p class="text-xs sm:text-sm text-white leading-relaxed">${formatWishText(item.template)}</p>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
-        // --- 4. QUẢN LÝ TÊN NGƯỜI NHẬN & CÁC MODAL ---
-        const RECIPIENT_NAME_CACHE_KEY = 'wish_recipient_name_v1';
-        let recipientName = 'bạn';
-        let hasSavedRecipientName = false;
-        let currentMode = null;
+        // --- 4. HỆ THỐNG NHẠC NỀN ---
+        const DEFAULT_MUSIC_TRACKS = [
+            { title: 'Ngủ Ngon Nhé Em', file: 'ngu-ngon-nhe-em.mp3' },
+            { title: 'Giấc Mơ Êm Đềm', file: 'giac-mo-em-dem.mp3' },
+            { title: 'Ánh Trăng Dịu Dàng', file: 'anh-trang-diu-dang.mp3' },
+            { title: 'Ru Con Vào Đêm', file: 'ru-con-vao-dem.mp3' },
+            { title: 'Bản Nhạc Đêm Khuya', file: 'ban-nhac-dem-khuya.mp3' },
+            { title: 'Gió Đêm Mát Lành', file: 'gio-dem-mat-lanh.mp3' },
+            { title: 'Bầu Trời Đầy Sao', file: 'bau-troi-day-sao.mp3' },
+            { title: 'Tĩnh Lặng Đêm Nay', file: 'tinh-lang-dem-nay.mp3' },
+            { title: 'Mây Trôi Nhẹ Nhàng', file: 'may-troi-nhe-nhang.mp3' },
+            { title: 'Cà Phê Chiều Muộn', file: 'ca-phe-chieu-muon.mp3' },
+            { title: 'Nắng Sớm Dịu Êm', file: 'nang-som-diu-em.mp3' },
+            { title: 'Bình Yên Trong Tim', file: 'binh-yen-trong-tim.mp3' }
+        ];
 
-        function loadSavedRecipientName() {
-            try {
-                const cached = window.localStorage.getItem(RECIPIENT_NAME_CACHE_KEY);
-                if (cached && cached.trim()) {
-                    recipientName = cached.trim();
-                    hasSavedRecipientName = true;
-                    applyRecipientName(recipientName, false);
+        let musicTracks = [...DEFAULT_MUSIC_TRACKS];
+        let currentTrackIndex = -1;
+        let isMusicPlaying = false;
+        let trackSearchQuery = '';
+        const audioEl = document.getElementById('lullabyAudio');
+
+        function applyAudioVolume() {
+            if (audioEl) {
+                audioEl.volume = Math.max(0, Math.min(1, appVolume));
+            }
+        }
+
+        function formatTrackDisplayName(track) {
+            if (!track) return 'Chưa chọn bài';
+            const raw = String(track.title || track.file || 'Bài nhạc').replace(/\.mp3$/i, '').trim();
+            return raw || 'Bài nhạc';
+        }
+
+        function updateTrackUi() {
+            const dot = document.getElementById('musicStatusDot');
+            const label = document.getElementById('musicBtnLabel');
+            const chip = document.getElementById('currentTrackChip');
+            const infoText = document.getElementById('trackInfoText');
+            const currentTrack = currentTrackIndex >= 0 ? musicTracks[currentTrackIndex] : null;
+            const trackName = formatTrackDisplayName(currentTrack);
+
+            if (dot) {
+                dot.className = isMusicPlaying
+                    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+                    : 'w-2 h-2 rounded-full bg-rose-400';
+            }
+            if (label) {
+                label.textContent = isMusicPlaying ? 'Tắt nhạc' : 'Bật nhạc';
+            }
+            if (chip) {
+                chip.textContent = currentTrack ? trackName : 'Chọn bài';
+            }
+            if (infoText) {
+                infoText.textContent = currentTrack
+                    ? `🎶 Đang chọn: ${trackName}.mp3 (${musicTracks.length} bài)`
+                    : `🎶 Tìm thấy ${musicTracks.length} bài nhạc (.mp3) trong thư mục`;
+            }
+            renderTrackPickerList();
+        }
+
+        function renderTrackPickerList() {
+            const listEl = document.getElementById('trackPickerList');
+            if (!listEl) return;
+            const q = trackSearchQuery.trim().toLowerCase();
+            const filteredTracks = musicTracks
+                .map((track, idx) => ({ track, idx }))
+                .filter(({ track }) => !q || formatTrackDisplayName(track).toLowerCase().includes(q));
+
+            if (filteredTracks.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-indigo-200/65 px-2.5 py-2 text-center">Không tìm thấy bài phù hợp</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filteredTracks.map(({ track, idx }) => {
+                const isSelected = idx === currentTrackIndex;
+                const name = formatTrackDisplayName(track);
+                return `
+                    <button type="button" onclick="selectTrackByIndex(${idx}, true)" class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-medium flex items-center justify-between gap-2 transition ${isSelected ? 'bg-amber-400/25 text-amber-200 border border-amber-300/40' : 'bg-white/5 hover:bg-white/15 text-white border border-transparent'}">
+                        <span class="truncate">${isSelected && isMusicPlaying ? '🔊' : '🎵'} ${name}</span>
+                        ${track.isLocal ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-200 shrink-0">Máy</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function handleTrackSearchInput(val) {
+            trackSearchQuery = String(val || '');
+            renderTrackPickerList();
+        }
+
+        function toggleTrackPickerMenu(event) {
+            if (event) event.stopPropagation();
+            const dropdown = document.getElementById('trackPickerDropdown');
+            if (!dropdown) return;
+            const willOpen = dropdown.classList.contains('hidden');
+            dropdown.classList.toggle('hidden');
+            if (willOpen) {
+                renderTrackPickerList();
+                const searchInput = document.getElementById('trackSearchInput');
+                if (searchInput) {
+                    setTimeout(() => searchInput.focus(), 20);
                 }
-            } catch (_) {}
+            }
         }
 
-        function saveRecipientName(name) {
-            const cleaned = String(name || '').trim();
-            if (!cleaned) return;
-            recipientName = cleaned;
-            hasSavedRecipientName = true;
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('trackPickerDropdown');
+            const btn = document.getElementById('trackPickerBtn');
+            if (!dropdown || dropdown.classList.contains('hidden')) return;
+            if (!dropdown.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function selectTrackByIndex(index, autoPlay = true) {
+            if (index < 0 || index >= musicTracks.length) return;
+            currentTrackIndex = index;
+            const track = musicTracks[index];
+            applyAudioVolume();
+            audioEl.src = track.url || track.file;
+            updateTrackUi();
+            if (autoPlay) {
+                audioEl.play().then(() => {
+                    isMusicPlaying = true;
+                    updateTrackUi();
+                }).catch(() => {
+                    isMusicPlaying = false;
+                    updateTrackUi();
+                });
+            }
+        }
+
+        function playRandomTrack(autoPlay = true) {
+            if (musicTracks.length === 0) return;
+            let nextIdx = Math.floor(Math.random() * musicTracks.length);
+            if (musicTracks.length > 1 && nextIdx === currentTrackIndex) {
+                nextIdx = (nextIdx + 1) % musicTracks.length;
+            }
+            selectTrackByIndex(nextIdx, autoPlay);
+        }
+
+        function toggleMusic() {
+            if (!audioEl) return;
+            if (isMusicPlaying) {
+                audioEl.pause();
+                isMusicPlaying = false;
+                updateTrackUi();
+            } else {
+                if (currentTrackIndex < 0 || !audioEl.src) {
+                    playRandomTrack(true);
+                } else {
+                    applyAudioVolume();
+                    audioEl.play().then(() => {
+                        isMusicPlaying = true;
+                        updateTrackUi();
+                    }).catch(() => {
+                        playRandomTrack(true);
+                    });
+                }
+            }
+        }
+
+        function handleLocalMp3Upload(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+            let firstNewIdx = -1;
+            files.forEach((file) => {
+                const url = URL.createObjectURL(file);
+                const cleanTitle = file.name.replace(/\.mp3$/i, '');
+                musicTracks.unshift({
+                    title: cleanTitle,
+                    file: file.name,
+                    url,
+                    isLocal: true
+                });
+                if (firstNewIdx === -1) firstNewIdx = 0;
+            });
+            if (firstNewIdx >= 0) {
+                selectTrackByIndex(firstNewIdx, true);
+            }
+            event.target.value = '';
+        }
+
+        audioEl.addEventListener('ended', () => {
+            playRandomTrack(true);
+        });
+
+        // --- 5. PHÁO GIẤY MỪNG (CONFETTI) ---
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+        let lastConfettiFrameTime = 0;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+        resizeConfettiCanvas();
+
+        function launchConfetti(count = 75) {
+            const colors = ['#fde047', '#fb7185', '#38bdf8', '#a78bfa', '#34d399', '#fb923c'];
+            const maxParticles = targetFps <= 30 ? 45 : 95;
+            for (let i = 0; i < count; i++) {
+                if (confettiParticles.length >= maxParticles) break;
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 120,
+                    w: Math.random() * 8 + 5,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 3.5,
+                    vy: Math.random() * 3 + 2.2,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.16,
+                    life: 1
+                });
+            }
+            if (!confettiAnimId) {
+                lastConfettiFrameTime = performance.now();
+                confettiAnimId = requestAnimationFrame(stepConfetti);
+            }
+        }
+
+        function stepConfetti(now = performance.now()) {
+            if (document.hidden) {
+                confettiAnimId = requestAnimationFrame(stepConfetti);
+                return;
+            }
+            const elapsed = now - lastConfettiFrameTime;
+            if (elapsed < frameIntervalMs) {
+                confettiAnimId = requestAnimationFrame(stepConfetti);
+                return;
+            }
+            lastConfettiFrameTime = now - (elapsed % frameIntervalMs);
+
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            const nextList = [];
+            for (let i = 0; i < confettiParticles.length; i++) {
+                const p = confettiParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vRot;
+                if (p.y > confettiCanvas.height - 60) {
+                    p.life -= 0.04;
+                }
+                if (p.life > 0 && p.y < confettiCanvas.height + 30) {
+                    confettiCtx.save();
+                    confettiCtx.globalAlpha = Math.max(0, p.life);
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate(p.rot);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    confettiCtx.restore();
+                    nextList.push(p);
+                }
+            }
+            confettiParticles = nextList;
+            if (confettiParticles.length > 0) {
+                confettiAnimId = requestAnimationFrame(stepConfetti);
+            } else {
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiAnimId = null;
+            }
+        }
+
+        // --- 6. CHẾ ĐỘ 1: 9 HỘP QUÀ BÍ MẬT (1 LƯỢT MỞ DUY NHẤT) ---
+        const GIFT_PALETTES = [
+            { lidFrom: '#fb7185', lidTo: '#e11d48', boxFrom: '#f43f5e', boxTo: '#9f1239', ribbon: '#fde047', ribbonDark: '#eab308' },
+            { lidFrom: '#38bdf8', lidTo: '#0284c7', boxFrom: '#0ea5e9', boxTo: '#0369a1', ribbon: '#fef08a', ribbonDark: '#facc15' },
+            { lidFrom: '#c084fc', lidTo: '#9333ea', boxFrom: '#a855f7', boxTo: '#6b21a8', ribbon: '#fde047', ribbonDark: '#eab308' },
+            { lidFrom: '#34d399', lidTo: '#059669', boxFrom: '#10b981', boxTo: '#047857', ribbon: '#fef9c3', ribbonDark: '#facc15' },
+            { lidFrom: '#fbbf24', lidTo: '#d97706', boxFrom: '#f59e0b', boxTo: '#b45309', ribbon: '#fff1f2', ribbonDark: '#fda4af' },
+            { lidFrom: '#f472b6', lidTo: '#db2777', boxFrom: '#ec4899', boxTo: '#9d174d', ribbon: '#fde047', ribbonDark: '#eab308' },
+            { lidFrom: '#818cf8', lidTo: '#4f46e5', boxFrom: '#6366f1', boxTo: '#3730a3', ribbon: '#fef08a', ribbonDark: '#facc15' },
+            { lidFrom: '#2dd4bf', lidTo: '#0d9488', boxFrom: '#14b8a6', boxTo: '#115e59', ribbon: '#fde047', ribbonDark: '#eab308' },
+            { lidFrom: '#fb923c', lidTo: '#ea580c', boxFrom: '#f97316', boxTo: '#9a3412', ribbon: '#fef9c3', ribbonDark: '#facc15' }
+        ];
+
+        let boxWishes = [];
+        let boxOpenedInSession = false;
+        let boxInitialized = false;
+
+        function initGiftBoxes(forceNewWishes = false) {
+            const grid = document.getElementById('giftGrid');
+            if (!grid) return;
+            if (!boxInitialized || forceNewWishes) {
+                boxWishes = getRandomWishes(9, activePeriod.key);
+                boxInitialized = true;
+            }
+            grid.innerHTML = '';
+            boxWishes.forEach((wish, idx) => {
+                const palette = GIFT_PALETTES[idx % GIFT_PALETTES.length];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `giftCard_${idx}`;
+                btn.className = 'gift-card rounded-2xl p-3 sm:p-4 min-h-[126px] sm:min-h-[146px] flex flex-col items-center justify-center text-center cursor-pointer';
+                btn.style.setProperty('--wiggle-duration', `${(3.1 + (idx % 4) * 0.35).toFixed(2)}s`);
+                btn.style.setProperty('--wiggle-delay', `${(idx * 0.28).toFixed(2)}s`);
+                btn.style.setProperty('--lid-from', palette.lidFrom);
+                btn.style.setProperty('--lid-to', palette.lidTo);
+                btn.style.setProperty('--box-from', palette.boxFrom);
+                btn.style.setProperty('--box-to', palette.boxTo);
+                btn.style.setProperty('--ribbon-color', palette.ribbon);
+                btn.style.setProperty('--ribbon-dark', palette.ribbonDark);
+                btn.innerHTML = `
+                    <div class="gift-visual" aria-hidden="true">
+                        <div class="gift-bow">
+                            <span class="gift-bow-loop"></span>
+                            <span class="gift-bow-knot"></span>
+                            <span class="gift-bow-loop"></span>
+                        </div>
+                        <div class="gift-lid"></div>
+                        <div class="gift-box-body"></div>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-amber-200">Hộp quà #${idx + 1}</span>
+                `;
+                btn.onclick = () => openGiftBox(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function openGiftBox(idx) {
+            if (boxOpenedInSession) {
+                showWishToast('Đã hết lượt mở quà', 'Bạn đã dùng 1 lượt mở duy nhất trong phiên này rồi! Hãy thử chế độ khác nhé.');
+                return;
+            }
+            const wish = boxWishes[idx];
+            if (!wish) return;
+
+            boxOpenedInSession = true;
+            const banner = document.getElementById('boxStatusBanner');
+            if (banner) {
+                banner.textContent = `✨ Bạn đã mở hộp quà #${idx + 1} (đã dùng 1/1 lượt mở)!`;
+            }
+
+            for (let i = 0; i < boxWishes.length; i++) {
+                const card = document.getElementById(`giftCard_${i}`);
+                if (!card) continue;
+                if (i === idx) {
+                    card.classList.add('opened');
+                    card.innerHTML = `
+                        <div class="text-xs font-bold text-amber-300 mb-1">Hộp quà #${i + 1} • #${wish.number}</div>
+                        <p class="text-[11px] sm:text-xs text-white leading-snug font-medium">${formatWishText(wish.template)}</p>
+                    `;
+                } else {
+                    card.classList.add('opacity-45');
+                    card.style.animation = 'none';
+                }
+            }
+
+            launchConfetti(70);
+            collectWish(wish, `Hộp quà #${idx + 1}`);
+        }
+
+        // --- 7. CHẾ ĐỘ 2: VÒNG QUAY 20 Ô LỜI CHÚC (1 LƯỢT QUAY DUY NHẤT) ---
+        const WHEEL_SLICE_COLORS = [
+            '#7c3aed', '#db2777', '#2563eb', '#059669', '#d97706',
+            '#9333ea', '#e11d48', '#0284c7', '#0d9488', '#ea580c'
+        ];
+        let wheelWishes = [];
+        let wheelRotation = 0;
+        let wheelSpunInSession = false;
+        let isWheelSpinning = false;
+        let wheelInitialized = false;
+
+        function initWheelMode() {
+            if (!wheelInitialized) {
+                wheelWishes = getRandomWishes(20, activePeriod.key);
+                wheelInitialized = true;
+            }
+            drawWheel(wheelRotation);
+        }
+
+        function drawWheel(angleRad) {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = canvas.getBoundingClientRect();
+            const size = Math.max(260, Math.round(rect.width || 320));
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = size / 2 - 4;
+            const sliceCount = 20;
+            const arc = (Math.PI * 2) / sliceCount;
+
+            ctx.clearRect(0, 0, size, size);
+            ctx.translate(cx, cy);
+            ctx.rotate(angleRad);
+
+            for (let i = 0; i < sliceCount; i++) {
+                const startAngle = i * arc - Math.PI / 2 - arc / 2;
+                const endAngle = startAngle + arc;
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = WHEEL_SLICE_COLORS[i % WHEEL_SLICE_COLORS.length];
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.stroke();
+
+                ctx.save();
+                ctx.rotate(startAngle + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `bold ${Math.max(11, Math.round(size * 0.036))}px Inter, sans-serif`;
+                ctx.fillText(`#${i + 1}`, radius - 14, 4);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function spinWheel() {
+            if (wheelSpunInSession) {
+                showWishToast('Đã hết lượt quay', 'Bạn đã dùng 1 lượt quay duy nhất trong phiên này rồi! Hãy thử chế độ khác nhé.');
+                return;
+            }
+            if (isWheelSpinning) return;
+            if (!wheelInitialized) initWheelMode();
+
+            isWheelSpinning = true;
+            wheelSpunInSession = true;
+            const spinBtn = document.getElementById('spinWheelBtn');
+            if (spinBtn) spinBtn.disabled = true;
+
+            const sliceCount = 20;
+            const arc = (Math.PI * 2) / sliceCount;
+            const winningIndex = Math.floor(Math.random() * sliceCount);
+            const targetSliceAngle = winningIndex * arc;
+            const extraSpins = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+            const startRot = wheelRotation;
+            const normalizedCurrent = ((startRot % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const desiredNormalized = ((-targetSliceAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            let delta = desiredNormalized - normalizedCurrent;
+            if (delta < 0) delta += Math.PI * 2;
+            const finalRot = startRot + extraSpins + delta;
+
+            const duration = 3800;
+            const startTime = performance.now();
+            let lastWheelDrawTime = 0;
+
+            function animateSpin(now) {
+                if (document.hidden) {
+                    requestAnimationFrame(animateSpin);
+                    return;
+                }
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                const eased = 1 - Math.pow(1 - t, 3);
+                wheelRotation = startRot + (finalRot - startRot) * eased;
+
+                if (t === 1 || (now - lastWheelDrawTime) >= frameIntervalMs) {
+                    lastWheelDrawTime = now;
+                    drawWheel(wheelRotation);
+                }
+
+                if (t < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    wheelRotation = finalRot;
+                    drawWheel(wheelRotation);
+                    isWheelSpinning = false;
+                    const chosenWish = wheelWishes[winningIndex] || getRandomWishes(1, activePeriod.key)[0];
+                    const resultCard = document.getElementById('wheelResultCard');
+                    const resultBadge = document.getElementById('wheelResultBadge');
+                    const resultText = document.getElementById('wheelResultText');
+                    const banner = document.getElementById('wheelStatusBanner');
+                    if (banner) {
+                        banner.textContent = `🎡 Vòng quay đã dừng ở ô #${winningIndex + 1} (đã dùng 1/1 lượt quay)!`;
+                    }
+                    if (resultCard && resultBadge && resultText && chosenWish) {
+                        resultBadge.textContent = `🎉 Ô số #${winningIndex + 1} • Lời chúc #${chosenWish.number}`;
+                        resultText.textContent = formatWishText(chosenWish.template);
+                        resultCard.classList.remove('hidden');
+                    }
+                    launchConfetti(80);
+                    collectWish(chosenWish, `Vòng quay ô #${winningIndex + 1}`);
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        // --- 8. CHẾ ĐỘ 3: BLOCK BLAST 8x8 ---
+        const BB_SIZE = 8;
+        const BB_STORAGE_KEY = 'block_blast_wish_save_v1';
+        const PIECE_SHAPES = [
+            { name: '1x1', color: '#fbbf24', cells: [[0, 0]] },
+            { name: '2H', color: '#38bdf8', cells: [[0, 0], [0, 1]] },
+            { name: '2V', color: '#38bdf8', cells: [[0, 0], [1, 0]] },
+            { name: '3H', color: '#34d399', cells: [[0, 0], [0, 1], [0, 2]] },
+            { name: '3V', color: '#34d399', cells: [[0, 0], [1, 0], [2, 0]] },
+            { name: '2x2', color: '#f472b6', cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+            { name: 'L3', color: '#c084fc', cells: [[0, 0], [1, 0], [1, 1]] },
+            { name: 'J3', color: '#fb923c', cells: [[0, 1], [1, 1], [1, 0]] },
+            { name: 'T4', color: '#60a5fa', cells: [[0, 0], [0, 1], [0, 2], [1, 1]] }
+        ];
+
+        let bbBoard = [];
+        let bbTray = [null, null, null];
+        let bbScore = 0;
+        let bbBestScore = 0;
+        let bbInitialized = false;
+        let boardCellElements = [];
+
+        let activeDrag = null;
+        let lastPreviewKey = '';
+
+        function createEmptyBoard() {
+            return Array.from({ length: BB_SIZE }, () => Array(BB_SIZE).fill(null));
+        }
+
+        function randomPieceShape() {
+            const tpl = PIECE_SHAPES[Math.floor(Math.random() * PIECE_SHAPES.length)];
+            return {
+                name: tpl.name,
+                color: tpl.color,
+                cells: tpl.cells.map(([r, c]) => [r, c])
+            };
+        }
+
+        function saveBlockBlastState() {
             try {
-                window.localStorage.setItem(RECIPIENT_NAME_CACHE_KEY, cleaned);
+                window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
+                    board: bbBoard,
+                    tray: bbTray,
+                    score: bbScore,
+                    bestScore: bbBestScore
+                }));
             } catch (_) {}
             pushStateToCloud();
         }
 
-        function dismissMusicPrompt(enableMusic) {
-            const musicModal = document.getElementById('musicPromptModal');
-            if (musicModal) {
-                musicModal.classList.add('opacity-0', 'pointer-events-none');
+        function loadBlockBlastState() {
+            try {
+                const raw = window.localStorage.getItem(BB_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.board) && parsed.board.length === BB_SIZE) {
+                        bbBoard = parsed.board;
+                        bbTray = Array.isArray(parsed.tray) && parsed.tray.length === 3 ? parsed.tray : [randomPieceShape(), randomPieceShape(), randomPieceShape()];
+                        bbScore = Number(parsed.score) || 0;
+                        bbBestScore = Math.max(bbBestScore, Number(parsed.bestScore) || 0);
+                        return true;
+                    }
+                }
+            } catch (_) {}
+            return false;
+        }
+
+        function initBlockBlast() {
+            buildBoardDomOnce();
+            if (!bbInitialized) {
+                const loaded = loadBlockBlastState();
+                if (!loaded) {
+                    bbBoard = createEmptyBoard();
+                    bbTray = [randomPieceShape(), randomPieceShape(), randomPieceShape()];
+                    bbScore = 0;
+                }
+                bbInitialized = true;
+            }
+            syncBoardDom();
+            renderBbTray();
+            updateBbScoreUI();
+        }
+
+        function resetBlockBlast() {
+            bbBoard = createEmptyBoard();
+            bbTray = [randomPieceShape(), randomPieceShape(), randomPieceShape()];
+            bbScore = 0;
+            saveBlockBlastState();
+            syncBoardDom();
+            renderBbTray();
+            updateBbScoreUI();
+            showWishToast('Ván mới bắt đầu', 'Chúc bạn xếp hình thật mượt và phá kỷ lục nhé! 🧩');
+        }
+
+        function updateBbScoreUI() {
+            const scoreEl = document.getElementById('bbScore');
+            const bestEl = document.getElementById('bbBestScore');
+            if (scoreEl) scoreEl.textContent = String(bbScore);
+            if (bestEl) bestEl.textContent = String(bbBestScore);
+            renderLeaderboardList();
+        }
+
+        function buildBoardDomOnce() {
+            const boardEl = document.getElementById('bbBoard');
+            if (!boardEl || boardCellElements.length === BB_SIZE) return;
+            boardEl.innerHTML = '';
+            boardCellElements = [];
+            for (let r = 0; r < BB_SIZE; r++) {
+                const rowArr = [];
+                for (let c = 0; c < BB_SIZE; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'board-cell';
+                    cell.dataset.r = String(r);
+                    cell.dataset.c = String(c);
+                    boardEl.appendChild(cell);
+                    rowArr.push(cell);
+                }
+                boardCellElements.push(rowArr);
+            }
+        }
+
+        function syncBoardDom() {
+            buildBoardDomOnce();
+            for (let r = 0; r < BB_SIZE; r++) {
+                for (let c = 0; c < BB_SIZE; c++) {
+                    const cellEl = boardCellElements[r][c];
+                    const color = bbBoard[r][c];
+                    cellEl.classList.remove('preview-valid', 'preview-invalid');
+                    if (color) {
+                        cellEl.classList.add('filled');
+                        cellEl.style.backgroundColor = color;
+                    } else {
+                        cellEl.classList.remove('filled');
+                        cellEl.style.backgroundColor = '';
+                    }
+                }
+            }
+        }
+
+        function renderBbTray() {
+            const trayEl = document.getElementById('bbTray');
+            if (!trayEl) return;
+            trayEl.innerHTML = '';
+
+            bbTray.forEach((piece, slotIdx) => {
+                const slot = document.createElement('div');
+                slot.className = 'piece-slot rounded-2xl bg-slate-900/60 border border-white/10 p-2';
+
+                if (!piece) {
+                    slot.innerHTML = `<span class="text-[11px] text-white/25">Đã dùng</span>`;
+                    trayEl.appendChild(slot);
+                    return;
+                }
+
+                const maxR = Math.max(...piece.cells.map(([r]) => r)) + 1;
+                const maxC = Math.max(...piece.cells.map(([, c]) => c)) + 1;
+                const occupiedSet = new Set(piece.cells.map(([r, c]) => `${r},${c}`));
+
+                const grid = document.createElement('div');
+                grid.className = 'piece-grid';
+                grid.style.gridTemplateColumns = `repeat(${maxC}, 16px)`;
+                grid.style.gridTemplateRows = `repeat(${maxR}, 16px)`;
+
+                for (let r = 0; r < maxR; r++) {
+                    for (let c = 0; c < maxC; c++) {
+                        const pCell = document.createElement('div');
+                        pCell.className = 'piece-cell';
+                        if (occupiedSet.has(`${r},${c}`)) {
+                            pCell.style.backgroundColor = piece.color;
+                            pCell.style.boxShadow = 'inset 0 1px 2px rgba(255,255,255,0.35)';
+                        } else {
+                            pCell.style.backgroundColor = 'transparent';
+                        }
+                        grid.appendChild(pCell);
+                    }
+                }
+
+                grid.addEventListener('pointerdown', (e) => startPieceDrag(e, slotIdx));
+                slot.appendChild(grid);
+                trayEl.appendChild(slot);
+            });
+        }
+
+        function canPlacePieceAt(piece, baseR, baseC) {
+            if (!piece) return false;
+            for (const [dr, dc] of piece.cells) {
+                const r = baseR + dr;
+                const c = baseC + dc;
+                if (r < 0 || r >= BB_SIZE || c < 0 || c >= BB_SIZE) return false;
+                if (bbBoard[r][c]) return false;
+            }
+            return true;
+        }
+
+        function hasAnyValidMoveOnBoard() {
+            for (const piece of bbTray) {
+                if (!piece) continue;
+                for (let r = 0; r < BB_SIZE; r++) {
+                    for (let c = 0; c < BB_SIZE; c++) {
+                        if (canPlacePieceAt(piece, r, c)) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function clearBoardPreview() {
+            lastPreviewKey = '';
+            for (let r = 0; r < BB_SIZE; r++) {
+                for (let c = 0; c < BB_SIZE; c++) {
+                    boardCellElements[r][c].classList.remove('preview-valid', 'preview-invalid');
+                }
+            }
+        }
+
+        function computeAnchorFromPointer(clientX, clientY, piece) {
+            const boardEl = document.getElementById('bbBoard');
+            if (!boardEl || !piece) return null;
+            const rect = boardEl.getBoundingClientRect();
+            const liftedY = clientY - 44;
+            if (
+                clientX < rect.left - 18 ||
+                clientX > rect.right + 18 ||
+                liftedY < rect.top - 18 ||
+                liftedY > rect.bottom + 18
+            ) {
+                return null;
+            }
+
+            const cellW = rect.width / BB_SIZE;
+            const cellH = rect.height / BB_SIZE;
+            const col = Math.floor((clientX - rect.left) / cellW);
+            const row = Math.floor((liftedY - rect.top) / cellH);
+
+            const maxR = Math.max(...piece.cells.map(([r]) => r)) + 1;
+            const maxC = Math.max(...piece.cells.map(([, c]) => c)) + 1;
+            const anchorR = row - Math.floor(maxR / 2);
+            const anchorC = col - Math.floor(maxC / 2);
+            return { anchorR, anchorC };
+        }
+
+        function updateBoardPreview(anchor, piece) {
+            if (!anchor || !piece) {
+                if (lastPreviewKey !== '') clearBoardPreview();
+                return;
+            }
+            const valid = canPlacePieceAt(piece, anchor.anchorR, anchor.anchorC);
+            const nextKey = `${anchor.anchorR},${anchor.anchorC},${valid ? 1 : 0}`;
+            if (nextKey === lastPreviewKey) return;
+
+            clearBoardPreview();
+            lastPreviewKey = nextKey;
+            const cls = valid ? 'preview-valid' : 'preview-invalid';
+            for (const [dr, dc] of piece.cells) {
+                const r = anchor.anchorR + dr;
+                const c = anchor.anchorC + dc;
+                if (r >= 0 && r < BB_SIZE && c >= 0 && c < BB_SIZE) {
+                    boardCellElements[r][c].classList.add(cls);
+                }
+            }
+        }
+
+        function startPieceDrag(event, slotIdx) {
+            event.preventDefault();
+            const piece = bbTray[slotIdx];
+            if (!piece) return;
+
+            const floatingEl = document.getElementById('dragFloatingPiece');
+            if (!floatingEl) return;
+
+            const maxR = Math.max(...piece.cells.map(([r]) => r)) + 1;
+            const maxC = Math.max(...piece.cells.map(([, c]) => c)) + 1;
+            const occupiedSet = new Set(piece.cells.map(([r, c]) => `${r},${c}`));
+
+            floatingEl.innerHTML = '';
+            const grid = document.createElement('div');
+            grid.style.display = 'grid';
+            grid.style.gap = '3px';
+            grid.style.gridTemplateColumns = `repeat(${maxC}, 24px)`;
+            grid.style.gridTemplateRows = `repeat(${maxR}, 24px)`;
+
+            for (let r = 0; r < maxR; r++) {
+                for (let c = 0; c < maxC; c++) {
+                    const cell = document.createElement('div');
+                    cell.style.width = '24px';
+                    cell.style.height = '24px';
+                    cell.style.borderRadius = '5px';
+                    if (occupiedSet.has(`${r},${c}`)) {
+                        cell.style.backgroundColor = piece.color;
+                        cell.style.border = '1px solid rgba(255,255,255,0.45)';
+                    } else {
+                        cell.style.backgroundColor = 'transparent';
+                    }
+                    grid.appendChild(cell);
+                }
+            }
+            floatingEl.appendChild(grid);
+            floatingEl.style.display = 'block';
+            floatingEl.style.left = `${event.clientX}px`;
+            floatingEl.style.top = `${event.clientY - 44}px`;
+
+            activeDrag = {
+                slotIdx,
+                piece,
+                x: event.clientX,
+                y: event.clientY
+            };
+
+            const anchor = computeAnchorFromPointer(event.clientX, event.clientY, piece);
+            updateBoardPreview(anchor, piece);
+        }
+
+        window.addEventListener('pointermove', (event) => {
+            if (!activeDrag) return;
+            activeDrag.x = event.clientX;
+            activeDrag.y = event.clientY;
+            const floatingEl = document.getElementById('dragFloatingPiece');
+            if (floatingEl) {
+                floatingEl.style.left = `${event.clientX}px`;
+                floatingEl.style.top = `${event.clientY - 44}px`;
+            }
+            const anchor = computeAnchorFromPointer(event.clientX, event.clientY, activeDrag.piece);
+            updateBoardPreview(anchor, activeDrag.piece);
+        }, { passive: true });
+
+        function finishPieceDrag() {
+            if (!activeDrag) return;
+            const { slotIdx, piece, x, y } = activeDrag;
+            activeDrag = null;
+
+            const floatingEl = document.getElementById('dragFloatingPiece');
+            if (floatingEl) {
+                floatingEl.style.display = 'none';
+                floatingEl.innerHTML = '';
+            }
+
+            const anchor = computeAnchorFromPointer(x, y, piece);
+            clearBoardPreview();
+
+            if (anchor && canPlacePieceAt(piece, anchor.anchorR, anchor.anchorC)) {
+                for (const [dr, dc] of piece.cells) {
+                    bbBoard[anchor.anchorR + dr][anchor.anchorC + dc] = piece.color;
+                }
+                bbTray[slotIdx] = null;
+                let gainedScore = piece.cells.length * 10;
+
+                const fullRows = [];
+                const fullCols = [];
+                for (let r = 0; r < BB_SIZE; r++) {
+                    if (bbBoard[r].every((val) => Boolean(val))) fullRows.push(r);
+                }
+                for (let c = 0; c < BB_SIZE; c++) {
+                    let colFull = true;
+                    for (let r = 0; r < BB_SIZE; r++) {
+                        if (!bbBoard[r][c]) {
+                            colFull = false;
+                            break;
+                        }
+                    }
+                    if (colFull) fullCols.push(c);
+                }
+
+                const clearedLinesCount = fullRows.length + fullCols.length;
+                if (clearedLinesCount > 0) {
+                    for (const r of fullRows) {
+                        for (let c = 0; c < BB_SIZE; c++) bbBoard[r][c] = null;
+                    }
+                    for (const c of fullCols) {
+                        for (let r = 0; r < BB_SIZE; r++) bbBoard[r][c] = null;
+                    }
+                    gainedScore += clearedLinesCount * 100 * clearedLinesCount;
+                    const rewardWish = getRandomWishes(1, activePeriod.key)[0];
+                    if (rewardWish) {
+                        collectWish(rewardWish, `Combo xóa ${clearedLinesCount} hàng/cột`);
+                    }
+                    launchConfetti(45);
+                }
+
+                bbScore += gainedScore;
+                if (bbScore > bbBestScore) {
+                    bbBestScore = bbScore;
+                }
+
+                if (bbTray.every((item) => item === null)) {
+                    bbTray = [randomPieceShape(), randomPieceShape(), randomPieceShape()];
+                }
+
+                syncBoardDom();
+                renderBbTray();
+                updateBbScoreUI();
+                saveBlockBlastState();
+
+                if (!hasAnyValidMoveOnBoard()) {
+                    showWishToast(
+                        `Hết nước đi • Điểm: ${bbScore}`,
+                        `Kỷ lục hiện tại của bạn là ${bbBestScore} điểm! Bấm "Ván mới" để chơi tiếp nhé.`
+                    );
+                }
+            }
+        }
+
+        window.addEventListener('pointerup', finishPieceDrag);
+        window.addEventListener('pointercancel', finishPieceDrag);
+
+        // --- 9. ĐIỀU HƯỚNG CÁC MODAL & CHẾ ĐỘ ---
+        function dismissMusicPrompt(wantMusic) {
+            const modal = document.getElementById('musicPromptModal');
+            if (modal) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
                 setTimeout(() => {
-                    musicModal.classList.add('hidden');
-                    musicModal.classList.remove('pointer-events-none');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('pointer-events-none');
                 }, 300);
             }
-
-            if (enableMusic) {
+            if (wantMusic) {
                 playRandomTrack(true);
+            } else {
+                updateTrackUi();
             }
 
-            if (hasSavedRecipientName) {
-                applyRecipientName(recipientName, false);
-                showModeSelectModal();
-            } else {
+            if (!hasSavedRecipientName) {
                 showNameInputModal();
+            } else {
+                showModeSelectModal();
             }
         }
 
         function showNameInputModal() {
-            const nameModal = document.getElementById('nameInputModal');
+            const modal = document.getElementById('nameInputModal');
             const input = document.getElementById('recipientNameInput');
-            if (!nameModal) return;
-            if (input) {
-                input.value = hasSavedRecipientName ? recipientName : '';
-            }
-            nameModal.classList.remove('hidden');
+            if (!modal) return;
+            modal.classList.remove('hidden');
             requestAnimationFrame(() => {
-                nameModal.classList.remove('opacity-0');
+                modal.classList.remove('opacity-0');
                 if (input) input.focus();
             });
         }
 
         function hideNameInputModal() {
-            const nameModal = document.getElementById('nameInputModal');
-            if (!nameModal) return;
-            nameModal.classList.add('opacity-0', 'pointer-events-none');
+            const modal = document.getElementById('nameInputModal');
+            if (!modal) return;
+            modal.classList.add('opacity-0', 'pointer-events-none');
             setTimeout(() => {
-                nameModal.classList.add('hidden');
-                nameModal.classList.remove('pointer-events-none');
+                modal.classList.add('hidden');
+                modal.classList.remove('pointer-events-none');
             }, 300);
         }
 
         function handleNameSubmit(event) {
             event.preventDefault();
             const input = document.getElementById('recipientNameInput');
-            const val = input ? input.value.trim() : '';
-            if (!val) return;
-            applyRecipientName(val, true);
+            const entered = input ? input.value.trim() : '';
+            if (!entered) return;
+            applyRecipientName(entered, true);
             hideNameInputModal();
             showModeSelectModal();
         }
 
-        function applyRecipientName(rawName, persist = false) {
-            const cleaned = rawName.trim();
-            recipientName = cleaned || 'bạn';
-            if (persist && cleaned) {
-                saveRecipientName(cleaned);
-            }
-
-            const settingsNameInput = document.getElementById('settingsNameInput');
-            if (settingsNameInput && hasSavedRecipientName) {
-                settingsNameInput.value = recipientName;
-            }
-
-            document.title = formatWishText(activePeriod.titleTemplate);
-            const mainHeading = document.getElementById('mainHeading');
-            if (mainHeading) {
-                mainHeading.textContent = formatWishText(activePeriod.headingTemplate);
-            }
-
-            const modeGreetingSubtitle = document.getElementById('modeGreetingSubtitle');
-            if (modeGreetingSubtitle) {
-                modeGreetingSubtitle.textContent = formatWishText(activePeriod.subtitlePrompt);
-            }
-
-            document.querySelectorAll('#giftGrid .wish-text').forEach((el) => {
-                const template = el.getAttribute('data-template') || '';
-                el.textContent = formatWishText(template);
+        function showModeSelectModal() {
+            applyRecipientName(recipientName, false);
+            const modal = document.getElementById('modeSelectModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
             });
         }
 
-        function saveNameFromSettings() {
-            const input = document.getElementById('settingsNameInput');
-            const feedback = document.getElementById('settingsNameFeedback');
-            if (!input) return;
-            const newName = input.value.trim();
-            if (!newName) return;
-            applyRecipientName(newName, true);
-            if (feedback) {
-                feedback.textContent = `Đã cập nhật tên thành "${recipientName}"!`;
-                feedback.classList.remove('hidden');
-            }
+        function hideModeSelectModal() {
+            const modal = document.getElementById('modeSelectModal');
+            if (!modal) return;
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('pointer-events-none');
+            }, 300);
         }
 
         function openSettingsModal() {
             const modal = document.getElementById('settingsModal');
+            const nameInput = document.getElementById('settingsNameInput');
+            const feedback = document.getElementById('settingsNameFeedback');
             if (!modal) return;
-            const settingsNameInput = document.getElementById('settingsNameInput');
-            const settingsNameFeedback = document.getElementById('settingsNameFeedback');
-            if (settingsNameInput) {
-                settingsNameInput.value = hasSavedRecipientName ? recipientName : '';
+            updateSettingsModalUI();
+            if (nameInput) {
+                nameInput.value = hasSavedRecipientName ? recipientName : '';
             }
-            if (settingsNameFeedback) {
-                settingsNameFeedback.classList.add('hidden');
+            if (feedback) {
+                feedback.classList.add('hidden');
+                feedback.textContent = '';
             }
             modal.classList.remove('hidden');
             requestAnimationFrame(() => {
@@ -1550,1132 +2440,83 @@
             }, 300);
         }
 
-        function showModeSelectModal() {
-            const modal = document.getElementById('modeSelectModal');
-            if (!modal) return;
-            const subtitle = document.getElementById('modeGreetingSubtitle');
-            if (subtitle) {
-                subtitle.textContent = formatWishText(activePeriod.subtitlePrompt);
+        function saveNameFromSettings() {
+            const nameInput = document.getElementById('settingsNameInput');
+            const feedback = document.getElementById('settingsNameFeedback');
+            const val = nameInput ? nameInput.value.trim() : '';
+            if (!val) return;
+            applyRecipientName(val, true);
+            if (feedback) {
+                feedback.textContent = `Đã cập nhật tên hiển thị thành "${val}"!`;
+                feedback.classList.remove('hidden');
             }
-            modal.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                modal.classList.remove('opacity-0');
-            });
-        }
-
-        function hideModeSelectModal() {
-            const modal = document.getElementById('modeSelectModal');
-            if (!modal) return;
-            modal.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                modal.classList.remove('pointer-events-none');
-            }, 300);
         }
 
         function selectMode(mode) {
-            currentMode = mode;
             hideModeSelectModal();
+            const boxSec = document.getElementById('boxModeSection');
+            const wheelSec = document.getElementById('wheelModeSection');
+            const bbSec = document.getElementById('blockBlastSection');
 
-            const boxSection = document.getElementById('boxModeSection');
-            const wheelSection = document.getElementById('wheelModeSection');
-            const bbSection = document.getElementById('blockBlastSection');
-
-            if (boxSection) boxSection.classList.add('hidden');
-            if (wheelSection) wheelSection.classList.add('hidden');
-            if (bbSection) bbSection.classList.add('hidden');
+            if (boxSec) boxSec.classList.add('hidden');
+            if (wheelSec) wheelSec.classList.add('hidden');
+            if (bbSec) bbSec.classList.add('hidden');
 
             if (mode === 'box') {
-                if (boxSection) boxSection.classList.remove('hidden');
-                renderShuffledGifts();
+                if (boxSec) boxSec.classList.remove('hidden');
+                initGiftBoxes(false);
             } else if (mode === 'wheel') {
-                if (wheelSection) wheelSection.classList.remove('hidden');
-                initWheelData();
+                if (wheelSec) wheelSec.classList.remove('hidden');
+                initWheelMode();
             } else if (mode === 'blockblast') {
-                if (bbSection) bbSection.classList.remove('hidden');
-                initBlockBlastIfNeeded();
+                if (bbSec) bbSec.classList.remove('hidden');
+                initBlockBlast();
             }
         }
 
-        // --- 5. TRÌNH PHÁT NHẠC NỀN (TỰ NHẬN MỌI FILE .MP3 TÊN BẤT KỲ) ---
-        let TRACK_LIST = Array.from({ length: 10 }, (_, idx) => ({
-            name: `${idx + 1}.mp3`,
-            url: `${idx + 1}.mp3`
-        }));
-        const audioEl = document.getElementById('lullabyAudio');
-        let currentTrackIndex = -1;
-        let isMusicPlaying = false;
-        let trackSearchQuery = '';
-
-        async function discoverAllMp3Tracks() {
-            const discovered = [];
-            try {
-                const host = window.location.hostname || '';
-                if (host.endsWith('.github.io')) {
-                    const owner = host.split('.')[0];
-                    const pathParts = window.location.pathname.split('/').filter(Boolean);
-                    const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
-                    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/`;
-                    const res = await fetch(apiUrl);
-                    if (res.ok) {
-                        const items = await res.json();
-                        if (Array.isArray(items)) {
-                            items.forEach((item) => {
-                                if (item && item.type === 'file' && /\.mp3$/i.test(item.name)) {
-                                    discovered.push({ name: item.name, url: item.name });
-                                }
-                            });
-                        }
-                    }
-                }
-            } catch (_) {}
-
-            if (discovered.length > 0) {
-                TRACK_LIST = discovered;
-                const infoEl = document.getElementById('trackInfoText');
-                if (infoEl && currentTrackIndex === -1) {
-                    infoEl.textContent = `🎵 Tìm thấy ${TRACK_LIST.length} bài nhạc (.mp3) trong thư mục`;
-                }
-                renderTrackPickerList();
-            } else {
-                const infoEl = document.getElementById('trackInfoText');
-                if (infoEl && currentTrackIndex === -1) {
-                    infoEl.textContent = `🎵 Sẵn sàng phát nhạc (.mp3) — Bấm "Chọn bài" để tải thêm file bất kỳ`;
-                }
-            }
-        }
-
-        function handleLocalMp3Upload(event) {
-            const files = Array.from(event.target.files || []).filter((f) => /\.mp3$/i.test(f.name) || f.type.includes('audio'));
-            if (files.length === 0) return;
-
-            const startIdx = TRACK_LIST.length;
-            files.forEach((file) => {
-                const blobUrl = URL.createObjectURL(file);
-                TRACK_LIST.push({ name: file.name, url: blobUrl });
-            });
-
-            renderTrackPickerList();
-            selectAndPlayTrack(startIdx, true);
-            event.target.value = '';
-        }
-
-        function applyAudioVolume() {
-            if (audioEl) {
-                audioEl.volume = appVolume;
-            }
-        }
-
-        function updateMusicButtonUI() {
-            const dot = document.getElementById('musicStatusDot');
-            const label = document.getElementById('musicBtnLabel');
-            if (dot) {
-                dot.className = isMusicPlaying
-                    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
-                    : 'w-2 h-2 rounded-full bg-rose-400';
-            }
-            if (label) {
-                label.textContent = isMusicPlaying ? 'Đang phát' : 'Bật nhạc';
-            }
-        }
-
-        function toggleMusic() {
-            if (!audioEl) return;
-            if (currentTrackIndex === -1) {
-                playRandomTrack(true);
-                return;
-            }
-            if (isMusicPlaying) {
-                audioEl.pause();
-                isMusicPlaying = false;
-                updateMusicButtonUI();
-            } else {
-                audioEl.play().then(() => {
-                    isMusicPlaying = true;
-                    updateMusicButtonUI();
-                }).catch(() => {
-                    isMusicPlaying = false;
-                    updateMusicButtonUI();
-                });
-            }
-        }
-
-        function pickRandomTrackIndex(excludeIndex = -1) {
-            if (TRACK_LIST.length <= 1) return 0;
-            let nextIdx = Math.floor(Math.random() * TRACK_LIST.length);
-            if (nextIdx === excludeIndex) {
-                nextIdx = (nextIdx + 1) % TRACK_LIST.length;
-            }
-            return nextIdx;
-        }
-
-        function playRandomTrack(forcePlay = false) {
-            if (!audioEl) return;
-            const nextIdx = pickRandomTrackIndex(currentTrackIndex);
-            selectAndPlayTrack(nextIdx, forcePlay);
-        }
-
-        function selectAndPlayTrack(index, forcePlay = true) {
-            if (!audioEl || index < 0 || index >= TRACK_LIST.length) return;
-            currentTrackIndex = index;
-            const trackObj = TRACK_LIST[currentTrackIndex];
-            const trackName = typeof trackObj === 'string' ? trackObj : trackObj.name;
-            const trackUrl = typeof trackObj === 'string' ? trackObj : trackObj.url;
-            audioEl.src = trackUrl;
-            applyAudioVolume();
-
-            const infoEl = document.getElementById('trackInfoText');
-            if (infoEl) {
-                infoEl.textContent = `🎵 Đang phát: ${trackName} (${TRACK_LIST.length} bài .mp3)`;
-            }
-
-            const chipEl = document.getElementById('currentTrackChip');
-            if (chipEl) {
-                chipEl.textContent = trackName.length > 14 ? `${trackName.slice(0, 12)}…` : trackName;
-            }
-            renderTrackPickerList();
-
-            if (forcePlay || isMusicPlaying) {
-                audioEl.play().then(() => {
-                    isMusicPlaying = true;
-                    updateMusicButtonUI();
-                }).catch(() => {
-                    isMusicPlaying = false;
-                    updateMusicButtonUI();
-                });
-            }
-        }
-
-        if (audioEl) {
-            audioEl.addEventListener('ended', () => {
-                playRandomTrack(true);
-            });
-            audioEl.addEventListener('error', () => {
-                if (TRACK_LIST.length > 1) {
-                    const nextIdx = (currentTrackIndex + 1) % TRACK_LIST.length;
-                    if (nextIdx !== currentTrackIndex) {
-                        selectAndPlayTrack(nextIdx, isMusicPlaying);
-                    }
-                }
-            });
-        }
-
-        function renderTrackPickerList() {
-            const listEl = document.getElementById('trackPickerList');
-            if (!listEl) return;
-
-            const normalizedQuery = trackSearchQuery.trim().toLowerCase();
-            const matchedItems = TRACK_LIST
-                .map((trackObj, idx) => {
-                    const trackName = typeof trackObj === 'string' ? trackObj : trackObj.name;
-                    return { trackName, idx };
-                })
-                .filter(({ trackName }) => !normalizedQuery || trackName.toLowerCase().includes(normalizedQuery));
-
-            if (matchedItems.length === 0) {
-                listEl.innerHTML = `
-                    <div class="px-2.5 py-3 text-center text-xs text-indigo-200/70">
-                        Không tìm thấy bài "${trackSearchQuery.trim()}"
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = matchedItems.map(({ trackName, idx }) => {
-                const isSelected = idx === currentTrackIndex;
-                return `
-                    <button type="button" onclick="handlePickTrackFromMenu(${idx})" title="${trackName}" class="w-full min-h-[32px] px-2.5 py-1.5 rounded-xl text-xs font-semibold text-left truncate shrink-0 transition ${isSelected ? 'bg-amber-400 text-slate-950 font-extrabold' : 'bg-white/10 hover:bg-white/20 text-white'}">
-                        ${isSelected ? '▶ ' : '🎵 '}${trackName}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function handleTrackSearchInput(val) {
-            trackSearchQuery = val || '';
-            renderTrackPickerList();
-        }
-
-        function toggleTrackPickerMenu(event) {
-            if (event) event.stopPropagation();
-            const dropdown = document.getElementById('trackPickerDropdown');
-            if (!dropdown) return;
-            const willOpen = dropdown.classList.contains('hidden');
-            renderTrackPickerList();
-            dropdown.classList.toggle('hidden');
-            if (willOpen) {
-                const searchInput = document.getElementById('trackSearchInput');
-                if (searchInput) {
-                    requestAnimationFrame(() => searchInput.focus());
-                }
-            }
-        }
-
-        function handlePickTrackFromMenu(index) {
-            selectAndPlayTrack(index, true);
-            const dropdown = document.getElementById('trackPickerDropdown');
-            if (dropdown) dropdown.classList.add('hidden');
-        }
-
-        document.addEventListener('click', (event) => {
-            const dropdown = document.getElementById('trackPickerDropdown');
-            const btn = document.getElementById('trackPickerBtn');
-            if (!dropdown || dropdown.classList.contains('hidden')) return;
-            if (!dropdown.contains(event.target) && (!btn || !btn.contains(event.target))) {
-                dropdown.classList.add('hidden');
-            }
-        });
-
-        // --- 6. TOAST THÔNG BÁO & PHÁO GIẤY (THEO FPS) ---
-        let wishToastTimer = null;
-
-        function showWishToast(title, body) {
-            const toast = document.getElementById('wishToast');
-            const titleEl = document.getElementById('wishToastTitle');
-            const bodyEl = document.getElementById('wishToastBody');
-            if (!toast) return;
-            if (titleEl) titleEl.textContent = title || '✨ Lời chúc mới';
-            if (bodyEl) bodyEl.textContent = body || '';
-            toast.classList.remove('hidden');
-            if (wishToastTimer) clearTimeout(wishToastTimer);
-            wishToastTimer = setTimeout(() => {
-                hideWishToast();
-            }, 6000);
-        }
-
-        function hideWishToast() {
-            const toast = document.getElementById('wishToast');
-            if (toast) toast.classList.add('hidden');
-            if (wishToastTimer) {
-                clearTimeout(wishToastTimer);
-                wishToastTimer = null;
-            }
-        }
-
-        const confettiCanvas = document.getElementById('confettiCanvas');
-        const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
-        let confettiParticles = [];
-        let confettiAnimId = null;
-        let lastConfettiFrameTime = 0;
-
-        function resizeConfettiCanvas() {
-            if (!confettiCanvas) return;
-            confettiCanvas.width = window.innerWidth;
-            confettiCanvas.height = window.innerHeight;
-        }
-
-        window.addEventListener('resize', resizeConfettiCanvas);
-
-        function launchConfetti() {
-            if (!confettiCanvas || !confettiCtx || document.hidden) return;
-            resizeConfettiCanvas();
-            const colors = ['#fde047', '#fb7185', '#34d399', '#60a5fa', '#c084fc', '#f97316'];
-            const count = targetFps <= 30 ? 45 : 85;
-            for (let i = 0; i < count; i++) {
-                confettiParticles.push({
-                    x: Math.random() * confettiCanvas.width,
-                    y: -20 - Math.random() * 140,
-                    w: Math.random() * 8 + 5,
-                    h: Math.random() * 5 + 4,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    vx: (Math.random() - 0.5) * 4,
-                    vy: Math.random() * 3 + 2.2,
-                    rot: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 0.18
-                });
-            }
-            if (!confettiAnimId) {
-                lastConfettiFrameTime = 0;
-                confettiAnimId = requestAnimationFrame(stepConfetti);
-            }
-        }
-
-        function stepConfetti(now) {
-            if (!confettiCanvas || !confettiCtx) return;
-            if (document.hidden) {
-                confettiAnimId = requestAnimationFrame(stepConfetti);
-                return;
-            }
-            if (lastConfettiFrameTime && now - lastConfettiFrameTime < frameIntervalMs) {
-                confettiAnimId = requestAnimationFrame(stepConfetti);
-                return;
-            }
-            lastConfettiFrameTime = now;
-
-            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-            const nextList = [];
-            for (const p of confettiParticles) {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.rot += p.vRot;
-                if (p.y <= confettiCanvas.height + 24) {
-                    confettiCtx.save();
-                    confettiCtx.translate(p.x, p.y);
-                    confettiCtx.rotate(p.rot);
-                    confettiCtx.fillStyle = p.color;
-                    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    confettiCtx.restore();
-                    nextList.push(p);
-                }
-            }
-            confettiParticles = nextList;
-
-            if (confettiParticles.length > 0) {
-                confettiAnimId = requestAnimationFrame(stepConfetti);
-            } else {
-                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-                confettiAnimId = null;
-            }
-        }
-
-        // --- 7. CHẾ ĐỘ 1: 9 HỘP QUÀ BÍ MẬT (3X3) ---
-        const BOX_THEMES = [
-            { lidFrom: '#f43f5e', lidTo: '#e11d48', boxFrom: '#fb7185', boxTo: '#be123c', ribbon: '#fde047', ribbonDark: '#facc15' },
-            { lidFrom: '#ec4899', lidTo: '#db2777', boxFrom: '#f472b6', boxTo: '#be185d', ribbon: '#fde047', ribbonDark: '#facc15' },
-            { lidFrom: '#a855f7', lidTo: '#7e22ce', boxFrom: '#c084fc', boxTo: '#6b21a8', ribbon: '#fde047', ribbonDark: '#facc15' },
-            { lidFrom: '#3b82f6', lidTo: '#1d4ed8', boxFrom: '#60a5fa', boxTo: '#1e40af', ribbon: '#fde047', ribbonDark: '#facc15' },
-            { lidFrom: '#f59e0b', lidTo: '#d97706', boxFrom: '#fbbf24', boxTo: '#b45309', ribbon: '#fef08a', ribbonDark: '#eab308' },
-            { lidFrom: '#10b981', lidTo: '#047857', boxFrom: '#34d399', boxTo: '#065f46', ribbon: '#fde047', ribbonDark: '#facc15' },
-            { lidFrom: '#e11d48', lidTo: '#9f1239', boxFrom: '#fb7185', boxTo: '#881337', ribbon: '#fde047', ribbonDark: '#facc15' },
-            { lidFrom: '#8b5cf6', lidTo: '#5b21b6', boxFrom: '#a78bfa', boxTo: '#4c1d95', ribbon: '#fde047', ribbonDark: '#facc15' },
-            { lidFrom: '#06b6d4', lidTo: '#0e7490', boxFrom: '#22d3ee', boxTo: '#155e75', ribbon: '#fde047', ribbonDark: '#facc15' }
-        ];
-
-        let boxOpenedAlready = false;
-        let currentBoxWishes = [];
-
-        function renderShuffledGifts() {
-            const grid = document.getElementById('giftGrid');
-            const banner = document.getElementById('boxStatusBanner');
-            if (!grid) return;
-
-            boxOpenedAlready = false;
-            currentBoxWishes = getRandomWishes(9, activePeriod.key);
-            if (banner) {
-                banner.textContent = `🎁 Bạn có 1 lượt mở duy nhất trong 9 hộp quà (${activePeriod.label}) — Hãy chọn thật kỹ nhé!`;
-            }
-
-            grid.innerHTML = '';
-            currentBoxWishes.forEach((wishObj, idx) => {
-                const theme = BOX_THEMES[idx % BOX_THEMES.length];
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = 'gift-card rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center text-center min-h-[124px] sm:min-h-[146px] cursor-pointer';
-                card.style.setProperty('--lid-from', theme.lidFrom);
-                card.style.setProperty('--lid-to', theme.lidTo);
-                card.style.setProperty('--box-from', theme.boxFrom);
-                card.style.setProperty('--box-to', theme.boxTo);
-                card.style.setProperty('--ribbon-color', theme.ribbon);
-                card.style.setProperty('--ribbon-dark', theme.ribbonDark);
-                card.style.setProperty('--wiggle-duration', `${(3.1 + (idx % 4) * 0.35).toFixed(2)}s`);
-                card.style.setProperty('--wiggle-delay', `${(idx * 0.22).toFixed(2)}s`);
-
-                card.innerHTML = `
-                    <div class="gift-visual">
-                        <div class="gift-bow">
-                            <span class="gift-bow-loop"></span>
-                            <span class="gift-bow-knot"></span>
-                            <span class="gift-bow-loop"></span>
-                        </div>
-                        <div class="gift-lid"></div>
-                        <div class="gift-box-body"></div>
-                    </div>
-                    <span class="text-xs sm:text-sm font-bold text-amber-200 mt-1">Hộp #${idx + 1}</span>
-                `;
-
-                card.addEventListener('click', () => handleOpenGiftBox(card, idx, wishObj));
-                grid.appendChild(card);
-            });
-        }
-
-        function handleOpenGiftBox(cardEl, boxIndex, wishObj) {
-            if (boxOpenedAlready || !wishObj) return;
-            boxOpenedAlready = true;
-
-            const grid = document.getElementById('giftGrid');
-            const banner = document.getElementById('boxStatusBanner');
-            if (grid) {
-                grid.querySelectorAll('.gift-card').forEach((btn, i) => {
-                    if (i !== boxIndex) {
-                        btn.classList.add('opacity-45', 'pointer-events-none');
-                    }
-                });
-            }
-
-            cardEl.classList.add('opened', 'pointer-events-none');
-            const renderedWish = formatWishText(wishObj.template);
-            cardEl.innerHTML = `
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">
-                    Hộp #${boxIndex + 1} • #${wishObj.number}/1000
-                </div>
-                <p class="wish-text text-xs sm:text-sm font-semibold text-white leading-snug" data-template="${wishObj.template.replace(/"/g, '&quot;')}">
-                    ${renderedWish}
-                </p>
-            `;
-
-            const isNew = addWishToCollection(wishObj, `Hộp quà #${boxIndex + 1}`);
-            if (banner) {
-                banner.textContent = isNew
-                    ? `✨ Đã lưu lời chúc #${wishObj.number}/1000 (${activePeriod.label}) vào Bộ sưu tập!`
-                    : `📚 Lời chúc #${wishObj.number}/1000 (${activePeriod.label}) đã có sẵn trong Bộ sưu tập!`;
-            }
-            showWishToast(
-                `🎁 Hộp #${boxIndex + 1} • ${activePeriod.label} #${wishObj.number}/1000${isNew ? ' (Mới!)' : ''}`,
-                renderedWish
-            );
-            launchConfetti();
-        }
-
-        // --- 8. CHẾ ĐỘ 2: VÒNG QUAY 20 Ô LỜI CHÚC ---
-        const WHEEL_COLORS = [
-            '#e11d48', '#7c3aed', '#2563eb', '#059669', '#d97706',
-            '#db2777', '#4f46e5', '#0284c7', '#16a34a', '#ea580c'
-        ];
-
-        let wheelWishes = [];
-        let wheelAngle = 0;
-        let wheelSpinning = false;
-        let wheelUsedAlready = false;
-
-        function initWheelData() {
-            wheelWishes = getRandomWishes(20, activePeriod.key);
-            wheelAngle = 0;
-            wheelSpinning = false;
-            wheelUsedAlready = false;
-
-            const spinBtn = document.getElementById('spinWheelBtn');
-            const banner = document.getElementById('wheelStatusBanner');
-            const resultCard = document.getElementById('wheelResultCard');
-
-            if (spinBtn) {
-                spinBtn.disabled = false;
-                spinBtn.classList.remove('opacity-50', 'pointer-events-none');
-                spinBtn.textContent = 'QUAY';
-            }
-            if (banner) {
-                banner.textContent = `🎡 Vòng quay 20 lời chúc (${activePeriod.label}) — Bạn có 1 lượt quay duy nhất!`;
-            }
-            if (resultCard) {
-                resultCard.classList.add('hidden');
-            }
-
-            drawWheelCanvas();
-        }
-
-        function drawWheelCanvas() {
-            const canvas = document.getElementById('wheelCanvas');
-            if (!canvas) return;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const size = canvas.clientWidth || 320;
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return;
-            ctx.save();
-            ctx.scale(dpr, dpr);
-
-            const cx = size / 2;
-            const cy = size / 2;
-            const radius = size / 2 - 4;
-            const sliceCount = wheelWishes.length || 20;
-            const sliceArc = (Math.PI * 2) / sliceCount;
-
-            ctx.translate(cx, cy);
-            ctx.rotate(wheelAngle);
-
-            for (let i = 0; i < sliceCount; i++) {
-                const startAngle = i * sliceArc - Math.PI / 2 - sliceArc / 2;
-                const endAngle = startAngle + sliceArc;
-
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.arc(0, 0, radius, startAngle, endAngle);
-                ctx.closePath();
-                ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-                ctx.fill();
-                ctx.lineWidth = 1.5;
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-                ctx.stroke();
-
-                ctx.save();
-                ctx.rotate(startAngle + sliceArc / 2);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 11px Inter, sans-serif';
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                const label = `#${i + 1}`;
-                ctx.fillText(label, radius - 12, 0);
-                ctx.restore();
-            }
-
-            ctx.restore();
-        }
-
-        function spinWheel() {
-            if (wheelSpinning || wheelUsedAlready || wheelWishes.length === 0) return;
-            wheelSpinning = true;
-            wheelUsedAlready = true;
-
-            const spinBtn = document.getElementById('spinWheelBtn');
-            if (spinBtn) {
-                spinBtn.disabled = true;
-                spinBtn.classList.add('opacity-60', 'pointer-events-none');
-                spinBtn.textContent = '...';
-            }
-
-            const sliceCount = wheelWishes.length;
-            const sliceArc = (Math.PI * 2) / sliceCount;
-            const targetIndex = Math.floor(Math.random() * sliceCount);
-            const extraSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
-            const desiredAngle = -targetIndex * sliceArc;
-            const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-            const desiredMod = ((desiredAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-            let delta = desiredMod - currentMod;
-            if (delta < 0) delta += Math.PI * 2;
-
-            const startAngle = wheelAngle;
-            const totalDelta = extraSpins + delta;
-            const duration = 3600;
-            const startTime = performance.now();
-            let lastDrawTime = 0;
-
-            function animateSpin(now) {
-                if (lastDrawTime && now - lastDrawTime < frameIntervalMs) {
-                    requestAnimationFrame(animateSpin);
-                    return;
-                }
-                lastDrawTime = now;
-
-                const elapsed = now - startTime;
-                const progress = Math.min(1, elapsed / duration);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                wheelAngle = startAngle + totalDelta * eased;
-                drawWheelCanvas();
-
-                if (progress < 1) {
-                    requestAnimationFrame(animateSpin);
-                } else {
-                    wheelAngle = startAngle + totalDelta;
-                    drawWheelCanvas();
-                    wheelSpinning = false;
-                    if (spinBtn) spinBtn.textContent = 'XONG';
-
-                    const wonWish = wheelWishes[targetIndex];
-                    const renderedWish = formatWishText(wonWish.template);
-                    const isNew = addWishToCollection(wonWish, `Vòng quay ô #${targetIndex + 1}`);
-
-                    const resultCard = document.getElementById('wheelResultCard');
-                    const resultBadge = document.getElementById('wheelResultBadge');
-                    const resultText = document.getElementById('wheelResultText');
-                    const banner = document.getElementById('wheelStatusBanner');
-
-                    if (resultCard) resultCard.classList.remove('hidden');
-                    if (resultBadge) {
-                        resultBadge.textContent = `🎉 Trúng ô #${targetIndex + 1} • ${activePeriod.label} #${wonWish.number}/1000${isNew ? ' • Đã thêm vào Bộ sưu tập!' : ''}`;
-                    }
-                    if (resultText) resultText.textContent = renderedWish;
-                    if (banner) {
-                        banner.textContent = '✨ Bạn đã sử dụng lượt quay duy nhất của phiên này!';
-                    }
-
-                    showWishToast(
-                        `🎡 Vòng quay ô #${targetIndex + 1} • #${wonWish.number}/1000`,
-                        renderedWish
-                    );
-                    launchConfetti();
-                }
-            }
-
-            requestAnimationFrame(animateSpin);
-        }
-
-        // --- 9. CHẾ ĐỘ 3: BLOCK BLAST 8X8 (ĐỒNG BỘ TIẾN TRÌNH TRỰC TUYẾN & BẮT DÍNH THÔNG MINH) ---
-        const BB_COLORS = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#06b6d4'];
-        const BB_SHAPES = [
-            [[1]],
-            [[1, 1]],
-            [[1], [1]],
-            [[1, 1, 1]],
-            [[1], [1], [1]],
-            [[1, 1], [1, 1]],
-            [[1, 1, 0], [0, 1, 1]],
-            [[0, 1, 1], [1, 1, 0]],
-            [[1, 1, 1], [0, 1, 0]],
-            [[1, 0], [1, 0], [1, 1]],
-            [[0, 1], [0, 1], [1, 1]]
-        ];
-
-        let bbBoard = [];
-        let bbTray = [null, null, null];
-        let bbScore = 0;
-        let bbBestScore = 0;
-        let bbInitialized = false;
-        let bbCellEls = [];
-        let bbDragState = null;
-        const BB_STORAGE_KEY = 'bb_game_progress_v1';
-
-        function createEmptyBoard() {
-            return Array.from({ length: 8 }, () => Array(8).fill(null));
-        }
-
-        function createRandomPiece() {
-            const matrix = BB_SHAPES[Math.floor(Math.random() * BB_SHAPES.length)];
-            const color = BB_COLORS[Math.floor(Math.random() * BB_COLORS.length)];
-            return { matrix, color };
-        }
-
-        function refillBbTray() {
-            bbTray = [createRandomPiece(), createRandomPiece(), createRandomPiece()];
-        }
-
-        function saveBlockBlastState() {
-            if (bbScore > bbBestScore) bbBestScore = bbScore;
-            try {
-                window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
-                    board: bbBoard,
-                    tray: bbTray,
-                    score: bbScore,
-                    bestScore: bbBestScore
-                }));
-            } catch (_) {}
-            pushStateToCloud();
-        }
-
-        function loadBlockBlastState() {
-            try {
-                const raw = window.localStorage.getItem(BB_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.board) && parsed.board.length === 8) {
-                        bbBoard = parsed.board;
-                        bbTray = Array.isArray(parsed.tray) && parsed.tray.length === 3 ? parsed.tray : [null, null, null];
-                        if (bbTray.every((p) => p === null)) {
-                            refillBbTray();
-                        }
-                        bbScore = Number(parsed.score) || 0;
-                        bbBestScore = Math.max(bbBestScore, Number(parsed.bestScore) || 0, bbScore);
-                        return true;
-                    }
-                }
-            } catch (_) {}
-            return Array.isArray(bbBoard) && bbBoard.length === 8;
-        }
-
-        function buildBoardDomOnce() {
-            const boardEl = document.getElementById('bbBoard');
-            if (!boardEl) return;
-            boardEl.innerHTML = '';
-            bbCellEls = [];
-
-            for (let r = 0; r < 8; r++) {
-                const rowEls = [];
-                for (let c = 0; c < 8; c++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'board-cell';
-                    boardEl.appendChild(cell);
-                    rowEls.push(cell);
-                }
-                bbCellEls.push(rowEls);
-            }
-        }
-
-        function syncBoardDom() {
-            if (!bbCellEls || bbCellEls.length !== 8) {
-                buildBoardDomOnce();
-            }
-            for (let r = 0; r < 8; r++) {
-                for (let c = 0; c < 8; c++) {
-                    const cell = bbCellEls[r]?.[c];
-                    if (!cell) continue;
-                    const color = bbBoard[r]?.[c];
-                    cell.className = 'board-cell';
-                    if (color) {
-                        cell.classList.add('filled');
-                        cell.style.backgroundColor = color;
-                    } else {
-                        cell.style.backgroundColor = '';
-                    }
-                }
-            }
-        }
-
-        function initBlockBlastIfNeeded() {
-            if (!bbInitialized) {
-                buildBoardDomOnce();
-                const restored = loadBlockBlastState();
-                if (!restored) {
-                    bbBoard = createEmptyBoard();
-                    refillBbTray();
-                    bbScore = 0;
-                }
-                bbInitialized = true;
-            }
-            syncBoardDom();
-            renderBbTray();
-            updateBbScoreUI();
-        }
-
-        function resetBlockBlast() {
-            bbBoard = createEmptyBoard();
-            refillBbTray();
-            bbScore = 0;
-            bbInitialized = true;
-            if (!bbCellEls || bbCellEls.length !== 8) {
-                buildBoardDomOnce();
-            }
-            syncBoardDom();
-            renderBbTray();
-            updateBbScoreUI();
-            saveBlockBlastState();
-        }
-
-        function updateBbScoreUI() {
-            const scoreEl = document.getElementById('bbScore');
-            const bestEl = document.getElementById('bbBestScore');
-            if (bbScore > bbBestScore) {
-                bbBestScore = bbScore;
-            }
-            if (scoreEl) scoreEl.textContent = String(bbScore);
-            if (bestEl) bestEl.textContent = String(bbBestScore);
-        }
-
-        function renderBbTray() {
-            const trayEl = document.getElementById('bbTray');
-            if (!trayEl) return;
-            trayEl.innerHTML = '';
-
-            bbTray.forEach((piece, slotIndex) => {
-                const slot = document.createElement('div');
-                slot.className = 'piece-slot rounded-2xl bg-slate-900/75 border border-white/10 p-2';
-
-                if (piece) {
-                    const rows = piece.matrix.length;
-                    const cols = piece.matrix[0].length;
-                    const grid = document.createElement('div');
-                    grid.className = 'piece-grid';
-                    grid.style.gridTemplateColumns = `repeat(${cols}, 16px)`;
-
-                    for (let r = 0; r < rows; r++) {
-                        for (let c = 0; c < cols; c++) {
-                            const cell = document.createElement('div');
-                            cell.className = 'piece-cell';
-                            if (piece.matrix[r][c]) {
-                                cell.style.backgroundColor = piece.color;
-                                cell.style.boxShadow = 'inset 0 1px 2px rgba(255,255,255,0.4)';
-                            }
-                            grid.appendChild(cell);
-                        }
-                    }
-
-                    slot.addEventListener('pointerdown', (e) => startPieceDrag(e, slotIndex));
-                    slot.appendChild(grid);
-                }
-
-                trayEl.appendChild(slot);
-            });
-        }
-
-        function canPlacePiece(piece, anchorRow, anchorCol) {
-            if (!piece) return false;
-            const rows = piece.matrix.length;
-            const cols = piece.matrix[0].length;
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    if (!piece.matrix[r][c]) continue;
-                    const br = anchorRow + r;
-                    const bc = anchorCol + c;
-                    if (br < 0 || br >= 8 || bc < 0 || bc >= 8) return false;
-                    if (bbBoard[br][bc] !== null) return false;
-                }
-            }
-            return true;
-        }
-
-        function canPlaceAnyAvailablePiece() {
-            for (const piece of bbTray) {
-                if (!piece) continue;
-                for (let r = 0; r < 8; r++) {
-                    for (let c = 0; c < 8; c++) {
-                        if (canPlacePiece(piece, r, c)) return true;
-                    }
-                }
-            }
-            return false;
-        }
-
-        function startPieceDrag(event, slotIndex) {
-            const piece = bbTray[slotIndex];
-            if (!piece) return;
-            event.preventDefault();
-
-            const boardEl = document.getElementById('bbBoard');
-            const floatingEl = document.getElementById('dragFloatingPiece');
-            if (!boardEl || !floatingEl) return;
-
-            const boardRect = boardEl.getBoundingClientRect();
-            const cellSize = (boardRect.width - 20) / 8;
-            const isTouch = event.pointerType === 'touch' || event.pointerType === 'pen';
-            const liftOffsetY = isTouch ? Math.max(58, cellSize * 1.6) : 0;
-
-            const rows = piece.matrix.length;
-            const cols = piece.matrix[0].length;
-            floatingEl.innerHTML = '';
-            floatingEl.style.display = 'grid';
-            floatingEl.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
-            floatingEl.style.gap = '4px';
-
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const cell = document.createElement('div');
-                    cell.style.width = `${cellSize}px`;
-                    cell.style.height = `${cellSize}px`;
-                    cell.style.borderRadius = '6px';
-                    if (piece.matrix[r][c]) {
-                        cell.style.backgroundColor = piece.color;
-                        cell.style.border = '1px solid rgba(255,255,255,0.45)';
-                    }
-                    floatingEl.appendChild(cell);
-                }
-            }
-
-            bbDragState = {
-                slotIndex,
-                piece,
-                liftOffsetY,
-                cellSize,
-                snapAnchor: null
-            };
-
-            const slotEl = document.getElementById('bbTray')?.children[slotIndex];
-            if (slotEl) slotEl.classList.add('opacity-30');
-
-            updatePieceDragPosition(event.clientX, event.clientY);
-        }
-
-        function computeAnchorFromPoint(clientX, clientY, piece, liftOffsetY) {
-            const boardEl = document.getElementById('bbBoard');
-            if (!boardEl || !piece) return null;
-            const rect = boardEl.getBoundingClientRect();
-            const stepX = rect.width / 8;
-            const stepY = rect.height / 8;
-
-            const centerX = clientX;
-            const centerY = clientY - liftOffsetY;
-
-            const rows = piece.matrix.length;
-            const cols = piece.matrix[0].length;
-            const topLeftX = centerX - (cols * stepX) / 2;
-            const topLeftY = centerY - (rows * stepY) / 2;
-
-            const baseCol = Math.round((topLeftX - rect.left) / stepX);
-            const baseRow = Math.round((topLeftY - rect.top) / stepY);
-
-            if (canPlacePiece(piece, baseRow, baseCol)) {
-                return { row: baseRow, col: baseCol, valid: true };
-            }
-
-            const neighbors = [
-                [-1, 0], [1, 0], [0, -1], [0, 1],
-                [-1, -1], [-1, 1], [1, -1], [1, 1]
-            ];
-            let bestCandidate = null;
-            let bestDist = Infinity;
-
-            for (const [dr, dc] of neighbors) {
-                const nr = baseRow + dr;
-                const nc = baseCol + dc;
-                if (canPlacePiece(piece, nr, nc)) {
-                    const candX = rect.left + (nc + cols / 2) * stepX;
-                    const candY = rect.top + (nr + rows / 2) * stepY;
-                    const dist = Math.hypot(centerX - candX, centerY - candY);
-                    if (dist < bestDist) {
-                        bestDist = dist;
-                        bestCandidate = { row: nr, col: nc, valid: true };
-                    }
-                }
-            }
-
-            if (bestCandidate) return bestCandidate;
-
-            if (baseRow >= -1 && baseRow <= 8 && baseCol >= -1 && baseCol <= 8) {
-                return { row: baseRow, col: baseCol, valid: false };
-            }
-            return null;
-        }
-
-        function updatePieceDragPosition(clientX, clientY) {
-            if (!bbDragState) return;
-            const floatingEl = document.getElementById('dragFloatingPiece');
-            if (floatingEl) {
-                floatingEl.style.left = `${clientX}px`;
-                floatingEl.style.top = `${clientY - bbDragState.liftOffsetY}px`;
-            }
-
-            syncBoardDom();
-            const anchor = computeAnchorFromPoint(clientX, clientY, bbDragState.piece, bbDragState.liftOffsetY);
-            bbDragState.snapAnchor = anchor;
-
-            if (anchor) {
-                const { piece } = bbDragState;
-                const rows = piece.matrix.length;
-                const cols = piece.matrix[0].length;
-                for (let r = 0; r < rows; r++) {
-                    for (let c = 0; c < cols; c++) {
-                        if (!piece.matrix[r][c]) continue;
-                        const br = anchor.row + r;
-                        const bc = anchor.col + c;
-                        if (br >= 0 && br < 8 && bc >= 0 && bc < 8) {
-                            const cell = bbCellEls[br]?.[bc];
-                            if (cell) {
-                                cell.classList.add(anchor.valid ? 'preview-valid' : 'preview-invalid');
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        function finishPieceDrag() {
-            if (!bbDragState) return;
-            const { slotIndex, piece, snapAnchor } = bbDragState;
-            bbDragState = null;
-
-            const floatingEl = document.getElementById('dragFloatingPiece');
-            if (floatingEl) floatingEl.style.display = 'none';
-
-            if (snapAnchor && snapAnchor.valid && canPlacePiece(piece, snapAnchor.row, snapAnchor.col)) {
-                let placedCells = 0;
-                for (let r = 0; r < piece.matrix.length; r++) {
-                    for (let c = 0; c < piece.matrix[0].length; c++) {
-                        if (piece.matrix[r][c]) {
-                            bbBoard[snapAnchor.row + r][snapAnchor.col + c] = piece.color;
-                            placedCells++;
-                        }
-                    }
-                }
-
-                bbScore += placedCells * 10;
-                bbTray[slotIndex] = null;
-
-                const fullRows = [];
-                const fullCols = [];
-                for (let r = 0; r < 8; r++) {
-                    if (bbBoard[r].every((cell) => cell !== null)) fullRows.push(r);
-                }
-                for (let c = 0; c < 8; c++) {
-                    let colFull = true;
-                    for (let r = 0; r < 8; r++) {
-                        if (bbBoard[r][c] === null) {
-                            colFull = false;
-                            break;
-                        }
-                    }
-                    if (colFull) fullCols.push(c);
-                }
-
-                const clearedLines = fullRows.length + fullCols.length;
-                if (clearedLines > 0) {
-                    fullRows.forEach((r) => {
-                        for (let c = 0; c < 8; c++) bbBoard[r][c] = null;
-                    });
-                    fullCols.forEach((c) => {
-                        for (let r = 0; r < 8; r++) bbBoard[r][c] = null;
-                    });
-
-                    bbScore += clearedLines * 100 * clearedLines;
-                    const [rewardWish] = getRandomWishes(1, activePeriod.key);
-                    if (rewardWish) {
-                        const isNew = addWishToCollection(rewardWish, 'Block Blast');
-                        showWishToast(
-                            `🧩 Ăn ${clearedLines} hàng! • ${activePeriod.label} #${rewardWish.number}/1000${isNew ? ' (Mới!)' : ''}`,
-                            formatWishText(rewardWish.template)
-                        );
-                    }
-                    launchConfetti();
-                }
-
-                if (bbTray.every((p) => p === null)) {
-                    refillBbTray();
-                }
-
-                syncBoardDom();
-                renderBbTray();
-                updateBbScoreUI();
-                saveBlockBlastState();
-
-                if (!canPlaceAnyAvailablePiece()) {
-                    showWishToast('🧩 Hết nước đi!', `Bạn đạt ${bbScore} điểm! Bấm "Ván mới" để chơi tiếp nhé.`);
-                }
-            } else {
-                syncBoardDom();
-                renderBbTray();
-            }
-        }
-
-        window.addEventListener('pointermove', (e) => {
-            if (bbDragState) {
-                updatePieceDragPosition(e.clientX, e.clientY);
-            }
-        });
-
-        window.addEventListener('pointerup', () => {
-            if (bbDragState) {
-                finishPieceDrag();
-            }
-        });
-
-        window.addEventListener('pointercancel', () => {
-            if (bbDragState) {
-                finishPieceDrag();
-            }
-        });
-
-        window.addEventListener('beforeunload', () => {
-            if (bbInitialized) {
-                saveBlockBlastState();
-            }
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
+        window.toggleMusic = toggleMusic;
+        window.playRandomTrack = playRandomTrack;
+        window.toggleTrackPickerMenu = toggleTrackPickerMenu;
+        window.handleTrackSearchInput = handleTrackSearchInput;
+        window.selectTrackByIndex = selectTrackByIndex;
+        window.handleLocalMp3Upload = handleLocalMp3Upload;
+        window.openCollectionModal = openCollectionModal;
+        window.closeCollectionModal = closeCollectionModal;
+        window.setCollectionFilter = setCollectionFilter;
+        window.openLeaderboardModal = openLeaderboardModal;
+        window.closeLeaderboardModal = closeLeaderboardModal;
+        window.showModeSelectModal = showModeSelectModal;
+        window.dismissMusicPrompt = dismissMusicPrompt;
+        window.handleNameSubmit = handleNameSubmit;
+        window.selectMode = selectMode;
+        window.spinWheel = spinWheel;
+        window.resetBlockBlast = resetBlockBlast;
+        window.hideWishToast = hideWishToast;
+        window.openSettingsModal = openSettingsModal;
+        window.closeSettingsModal = closeSettingsModal;
+        window.saveNameFromSettings = saveNameFromSettings;
+        window.handleVolumeSliderChange = handleVolumeSliderChange;
+        window.setTargetFps = setTargetFps;
+
+        function bootstrapApp() {
             loadAppSettings();
-            loadSavedRecipientName();
-            loadCollectedWishes();
-            loadBlockBlastState();
-            updateBbScoreUI();
-            initOnlineServerSync();
-            discoverAllMp3Tracks();
             createStarfield();
-            resizeConfettiCanvas();
+            loadCollectedWishes();
+            try {
+                const savedName = window.localStorage.getItem('wish_recipient_name_v1');
+                if (savedName && savedName.trim()) {
+                    recipientName = savedName.trim();
+                    hasSavedRecipientName = true;
+                }
+            } catch (_) {}
+            loadBlockBlastState();
             updateRealtimeClockAndTheme(true);
-            setInterval(() => updateRealtimeClockAndTheme(false), 15000);
-        });
+            updateTrackUi();
+            initOnlineServerSync();
+            setInterval(() => updateRealtimeClockAndTheme(false), 30000);
+        }
 
-        Object.assign(window, {
-            toggleMusic,
-            playRandomTrack,
-            toggleTrackPickerMenu,
-            handleTrackSearchInput,
-            handleLocalMp3Upload,
-            handlePickTrackFromMenu,
-            openCollectionModal,
-            closeCollectionModal,
-            setCollectionFilter,
-            openLeaderboardModal,
-            closeLeaderboardModal,
-            openSettingsModal,
-            closeSettingsModal,
-            saveNameFromSettings,
-            handleVolumeSliderChange,
-            setTargetFps,
-            showModeSelectModal,
-            selectMode,
-            dismissMusicPrompt,
-            handleNameSubmit,
-            spinWheel,
-            resetBlockBlast,
-            hideWishToast
-        });
+        bootstrapApp();
     </script>
 </body>
 </html>
