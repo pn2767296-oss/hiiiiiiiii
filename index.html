@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -327,6 +326,9 @@
             </button>
             <div class="relative">
                 <button id="trackPickerBtn" onclick="toggleTrackPickerMenu(event)" title="Tự chọn bài nhạc" class="px-2.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-semibold flex items-center gap-1 transition">
+                    <span>🎶</span>
+                    <span id="currentTrackChip">Chọn bài</span>
+                </button>
                 <div id="trackPickerDropdown" class="hidden absolute left-0 mt-2 w-56 sm:w-64 glass-panel rounded-2xl p-2.5 z-50 border border-white/20">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-amber-200 px-2.5 py-1 shrink-0">
                         Danh sách nhạc (.mp3)
@@ -346,6 +348,10 @@
                 <span>Bộ sưu tập</span>
                 <span id="collectionCountBadge" class="px-1.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">0</span>
             </button>
+            <button onclick="openLeaderboardModal()" class="px-3 py-2 rounded-full bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-300/35 text-indigo-100 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                <span>🏆</span>
+                <span>BXH</span>
+            </button>
             <button onclick="openSettingsModal()" class="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
                 <span>⚙️</span>
                 <span>Cài đặt</span>
@@ -353,6 +359,10 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <span id="cloudSyncBadge" title="Trạng thái đồng bộ máy chủ" class="px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200 hidden sm:inline-flex items-center gap-1">
+                <span>☁️</span>
+                <span id="cloudSyncText">Đang kết nối...</span>
+            </span>
             <span id="liveClockBadge" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-100">
                 🕒 --:-- • --
             </span>
@@ -415,9 +425,14 @@
                         <div class="text-[11px] uppercase tracking-wider text-indigo-200/80">Kỷ lục</div>
                         <div id="bbBestScore" class="text-lg font-bold text-emerald-300">0</div>
                     </div>
-                    <button onclick="resetBlockBlast()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
-                        Ván mới
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openLeaderboardModal()" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/35 text-amber-200 text-xs font-bold transition">
+                            🏆 BXH
+                        </button>
+                        <button onclick="resetBlockBlast()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
+                            Ván mới
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Bàn cờ 8x8 -->
@@ -577,6 +592,30 @@
         </div>
     </div>
 
+    <!-- Modal 6: Bảng xếp hạng Block Blast thời gian thực -->
+    <div id="leaderboardModal" class="hidden opacity-0 fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-1.5">
+                <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+                    <span>🏆</span>
+                    <span>Bảng xếp hạng Block Blast</span>
+                </h2>
+                <button onclick="closeLeaderboardModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-sm font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-emerald-300 mb-3">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Cập nhật liên tục theo thời gian thực</span>
+                </span>
+                <span id="leaderboardPlayerCount" class="text-indigo-200/80 font-medium">0 người chơi</span>
+            </div>
+
+            <div id="leaderboardListContainer" class="custom-scroll overflow-y-auto space-y-2 pr-1 flex-1"></div>
+        </div>
+    </div>
+
     <!-- Toast thông báo lời chúc nổi bật -->
     <div id="wishToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] glass-panel rounded-2xl p-4 border border-amber-300/40">
         <div class="flex items-start justify-between gap-3">
@@ -590,37 +629,285 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- 0. KẾT NỐI ĐỒNG BỘ MÁY CHỦ TRỰC TUYẾN ---
+        let cloudDb = null;
+        let cloudAuth = null;
+        let cloudUserId = null;
+        let leaderboardEntries = [];
+        const cloudAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        function updateCloudStatusBadge(text, isOnline = true) {
+            const badge = document.getElementById('cloudSyncBadge');
+            const label = document.getElementById('cloudSyncText');
+            if (!badge || !label) return;
+            label.textContent = text;
+            badge.className = isOnline
+                ? 'px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200 hidden sm:inline-flex items-center gap-1'
+                : 'px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-300/30 text-[11px] font-semibold text-amber-200 hidden sm:inline-flex items-center gap-1';
+        }
+
+        function getUserStateDocRef() {
+            if (!cloudDb || !cloudUserId) return null;
+            return doc(cloudDb, 'artifacts', cloudAppId, 'users', cloudUserId, 'userData', 'profileState');
+        }
+
+        function getLeaderboardDocRef() {
+            if (!cloudDb || !cloudUserId) return null;
+            return doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'blockBlastLeaderboard', cloudUserId);
+        }
+
+        async function syncLeaderboardRecord() {
+            const lbRef = getLeaderboardDocRef();
+            if (!lbRef || bbBestScore <= 0) return;
+            try {
+                await setDoc(lbRef, {
+                    uid: cloudUserId,
+                    name: hasSavedRecipientName && recipientName ? recipientName : 'Người chơi ẩn danh',
+                    bestScore: Number(bbBestScore) || 0,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (_) {}
+        }
+
+        function renderLeaderboardList() {
+            const container = document.getElementById('leaderboardListContainer');
+            const countEl = document.getElementById('leaderboardPlayerCount');
+            if (!container) return;
+
+            const sorted = [...leaderboardEntries]
+                .filter((item) => item && Number(item.bestScore) > 0)
+                .sort((a, b) => (Number(b.bestScore) || 0) - (Number(a.bestScore) || 0));
+
+            if (countEl) {
+                countEl.textContent = `${sorted.length} người chơi`;
+            }
+
+            if (sorted.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-white/5 border border-white/10 text-indigo-200/80 text-xs sm:text-sm">
+                        Chưa có kỷ lục nào trên bảng xếp hạng. Hãy chơi Block Blast để ghi tên mình lên Top 1 nhé! 🧩
+                    </div>
+                `;
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉'];
+            container.innerHTML = sorted.map((entry, index) => {
+                const isMe = cloudUserId && entry.uid === cloudUserId;
+                const rankDisplay = index < 3 ? medals[index] : `#${index + 1}`;
+                const displayName = String(entry.name || 'Người chơi ẩn danh');
+                const scoreFormatted = (Number(entry.bestScore) || 0).toLocaleString('vi-VN');
+                return `
+                    <div class="p-3 rounded-2xl border flex items-center justify-between gap-3 ${isMe ? 'bg-amber-400/15 border-amber-300/45' : 'bg-white/5 border-white/10'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 text-center font-extrabold text-sm sm:text-base shrink-0">${rankDisplay}</span>
+                            <div class="min-w-0">
+                                <div class="font-bold text-xs sm:text-sm text-white truncate flex items-center gap-1.5">
+                                    <span>${displayName}</span>
+                                    ${isMe ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold shrink-0">Bạn</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-extrabold text-sm sm:text-base text-emerald-300">${scoreFormatted}</div>
+                            <div class="text-[10px] text-indigo-200/70">điểm</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openLeaderboardModal() {
+            const modal = document.getElementById('leaderboardModal');
+            if (!modal) return;
+            syncLeaderboardRecord();
+            renderLeaderboardList();
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+            });
+        }
+
+        function closeLeaderboardModal() {
+            const modal = document.getElementById('leaderboardModal');
+            if (!modal) return;
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('pointer-events-none');
+            }, 300);
+        }
+
+        async function pushStateToCloud() {
+            const ref = getUserStateDocRef();
+            if (!ref) return;
+            try {
+                await setDoc(ref, {
+                    recipientName: hasSavedRecipientName ? recipientName : '',
+                    hasSavedRecipientName: Boolean(hasSavedRecipientName),
+                    volume: appVolume,
+                    fps: targetFps,
+                    collectedWishesJson: JSON.stringify(collectedWishes),
+                    bbBoardJson: JSON.stringify(bbBoard),
+                    bbTrayJson: JSON.stringify(bbTray),
+                    bbScore: bbScore,
+                    bbBestScore: bbBestScore,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                await syncLeaderboardRecord();
+                updateCloudStatusBadge('Đã đồng bộ Online', true);
+            } catch (_) {
+                updateCloudStatusBadge('Lỗi đồng bộ', false);
+            }
+        }
+
+        function applyCloudSnapshotData(data) {
+            if (!data || typeof data !== 'object') return;
+
+            if (data.hasSavedRecipientName && typeof data.recipientName === 'string' && data.recipientName.trim()) {
+                recipientName = data.recipientName.trim();
+                hasSavedRecipientName = true;
+                applyRecipientName(recipientName, false);
+            }
+
+            if (typeof data.volume === 'number' && data.volume >= 0 && data.volume <= 1) {
+                appVolume = data.volume;
+                applyAudioVolume();
+            }
+            if ([30, 60, 90, 120].includes(Number(data.fps))) {
+                targetFps = Number(data.fps);
+                frameIntervalMs = 1000 / targetFps;
+            }
+            updateSettingsModalUI();
+
+            if (typeof data.collectedWishesJson === 'string') {
+                try {
+                    const parsedWishes = JSON.parse(data.collectedWishesJson);
+                    if (Array.isArray(parsedWishes)) {
+                        const map = new Map();
+                        [...parsedWishes, ...collectedWishes].forEach((item) => {
+                            if (item && item.id && !map.has(item.id)) {
+                                map.set(item.id, item);
+                            }
+                        });
+                        collectedWishes = Array.from(map.values());
+                        updateCollectionBadge();
+                    }
+                } catch (_) {}
+            }
+
+            if (typeof data.bbBestScore === 'number') {
+                bbBestScore = Math.max(bbBestScore, data.bbBestScore);
+            }
+            if (typeof data.bbBoardJson === 'string' && typeof data.bbTrayJson === 'string') {
+                try {
+                    const parsedBoard = JSON.parse(data.bbBoardJson);
+                    const parsedTray = JSON.parse(data.bbTrayJson);
+                    if (Array.isArray(parsedBoard) && parsedBoard.length === 8) {
+                        bbBoard = parsedBoard;
+                        bbTray = Array.isArray(parsedTray) && parsedTray.length === 3 ? parsedTray : bbTray;
+                        bbScore = Number(data.bbScore) || 0;
+                        if (bbInitialized) {
+                            syncBoardDom();
+                            renderBbTray();
+                            updateBbScoreUI();
+                        }
+                    }
+                } catch (_) {}
+            }
+        }
+
+        async function initOnlineServerSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateCloudStatusBadge('Chế độ cục bộ', false);
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                cloudAuth = getAuth(app);
+                cloudDb = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(cloudAuth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(cloudAuth);
+                }
+
+                const user = cloudAuth.currentUser;
+                if (!user) return;
+                cloudUserId = user.uid;
+                updateCloudStatusBadge('Máy chủ Online', true);
+
+                const ref = getUserStateDocRef();
+                if (!ref) return;
+
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    applyCloudSnapshotData(snap.data());
+                } else {
+                    await pushStateToCloud();
+                }
+
+                onSnapshot(ref, (docSnap) => {
+                    if (docSnap.exists()) {
+                        applyCloudSnapshotData(docSnap.data());
+                    }
+                }, () => {
+                    updateCloudStatusBadge('Mất kết nối tạm', false);
+                });
+
+                const lbColRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'blockBlastLeaderboard');
+                onSnapshot(lbColRef, (querySnap) => {
+                    const list = [];
+                    querySnap.forEach((docItem) => {
+                        const d = docItem.data();
+                        if (d) {
+                            list.push({
+                                uid: d.uid || docItem.id,
+                                name: d.name || 'Người chơi ẩn danh',
+                                bestScore: Number(d.bestScore) || 0,
+                                updatedAt: Number(d.updatedAt) || 0
+                            });
+                        }
+                    });
+                    leaderboardEntries = list;
+                    renderLeaderboardList();
+                }, () => {});
+            } catch (_) {
+                updateCloudStatusBadge('Ngoại tuyến', false);
+            }
+        }
+
         // --- 1. CẤU HÌNH ÂM LƯỢNG, FPS & TỐI ƯU HIỆU NĂNG ---
-        const SETTINGS_STORAGE_KEY = 'wish_app_settings_v1';
         let appVolume = 0.75;
         let targetFps = 60;
         let frameIntervalMs = 1000 / 60;
 
         function loadAppSettings() {
-            try {
-                const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (typeof parsed.volume === 'number' && parsed.volume >= 0 && parsed.volume <= 1) {
-                    appVolume = parsed.volume;
-                }
-                if ([30, 60, 90, 120].includes(Number(parsed.fps))) {
-                    targetFps = Number(parsed.fps);
-                    frameIntervalMs = 1000 / targetFps;
-                }
-            } catch (_) {}
             applyAudioVolume();
             updateSettingsModalUI();
         }
 
         function saveAppSettings() {
-            try {
-                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
-                    volume: appVolume,
-                    fps: targetFps
-                }));
-            } catch (_) {}
+            pushStateToCloud();
+        }
+        // --- 3. BỘ SƯU TẬP LỜI CHÚC (ĐỒNG BỘ TRỰC TUYẾN) ---
+        let collectedWishes = [];
+        let activeCollectionFilter = 'all';
+
+        function loadCollectedWishes() {
+            updateCollectionBadge();
+        }
+
+        function saveCollectedWishes() {
+            updateCollectionBadge();
+            pushStateToCloud();
         }
 
         function handleVolumeSliderChange(val) {
@@ -955,31 +1242,6 @@
             }
         }
 
-        // --- 3. BỘ SƯU TẬP LỜI CHÚC (LƯU LOCALSTORAGE) ---
-        const COLLECTION_STORAGE_KEY = 'wish_collection_v1';
-        let collectedWishes = [];
-        let activeCollectionFilter = 'all';
-
-        function loadCollectedWishes() {
-            try {
-                const raw = localStorage.getItem(COLLECTION_STORAGE_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                if (Array.isArray(parsed)) {
-                    collectedWishes = parsed;
-                }
-            } catch (_) {
-                collectedWishes = [];
-            }
-            updateCollectionBadge();
-        }
-
-        function saveCollectedWishes() {
-            try {
-                localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify(collectedWishes));
-            } catch (_) {}
-            updateCollectionBadge();
-        }
-
         function updateCollectionBadge() {
             const badge = document.getElementById('collectionCountBadge');
             if (badge) {
@@ -1073,26 +1335,15 @@
         }
 
         // --- 4. QUẢN LÝ TÊN NGƯỜI NHẬN & CÁC MODAL ---
-        const NAME_STORAGE_KEY = 'wish_recipient_name_v1';
         let recipientName = 'bạn';
         let hasSavedRecipientName = false;
         let currentMode = null;
 
-        function loadSavedRecipientName() {
-            try {
-                const saved = localStorage.getItem(NAME_STORAGE_KEY);
-                if (saved && saved.trim()) {
-                    recipientName = saved.trim();
-                    hasSavedRecipientName = true;
-                }
-            } catch (_) {}
-        }
+        function loadSavedRecipientName() {}
 
         function saveRecipientName(name) {
-            try {
-                localStorage.setItem(NAME_STORAGE_KEY, name.trim());
-                hasSavedRecipientName = true;
-            } catch (_) {}
+            hasSavedRecipientName = true;
+            pushStateToCloud();
         }
 
         function dismissMusicPrompt(enableMusic) {
@@ -1862,8 +2113,7 @@
             requestAnimationFrame(animateSpin);
         }
 
-        // --- 9. CHẾ ĐỘ 3: BLOCK BLAST 8X8 (CÓ LƯU TIẾN TRÌNH & BẮT DÍNH THÔNG MINH) ---
-        const BB_STORAGE_KEY = 'block_blast_save_v1';
+        // --- 9. CHẾ ĐỘ 3: BLOCK BLAST 8X8 (ĐỒNG BỘ TIẾN TRÌNH TRỰC TUYẾN & BẮT DÍNH THÔNG MINH) ---
         const BB_COLORS = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#06b6d4'];
         const BB_SHAPES = [
             [[1]],
@@ -1902,38 +2152,12 @@
         }
 
         function saveBlockBlastState() {
-            try {
-                if (bbScore > bbBestScore) bbBestScore = bbScore;
-                localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
-                    board: bbBoard,
-                    tray: bbTray,
-                    score: bbScore,
-                    bestScore: bbBestScore
-                }));
-            } catch (_) {}
+            if (bbScore > bbBestScore) bbBestScore = bbScore;
+            pushStateToCloud();
         }
 
         function loadBlockBlastState() {
-            try {
-                const raw = localStorage.getItem(BB_STORAGE_KEY);
-                if (!raw) return false;
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed.board) || parsed.board.length !== 8) return false;
-                bbBoard = parsed.board.map((row) =>
-                    Array.isArray(row) && row.length === 8 ? row.slice(0, 8) : Array(8).fill(null)
-                );
-                bbTray = Array.isArray(parsed.tray) && parsed.tray.length === 3
-                    ? parsed.tray
-                    : [createRandomPiece(), createRandomPiece(), createRandomPiece()];
-                bbScore = Number(parsed.score) || 0;
-                bbBestScore = Math.max(Number(parsed.bestScore) || 0, bbScore);
-                if (bbTray.every((p) => p === null)) {
-                    refillBbTray();
-                }
-                return true;
-            } catch (_) {
-                return false;
-            }
+            return Array.isArray(bbBoard) && bbBoard.length === 8;
         }
 
         function buildBoardDomOnce() {
@@ -2317,11 +2541,39 @@
             loadAppSettings();
             loadSavedRecipientName();
             loadCollectedWishes();
+            initOnlineServerSync();
             discoverAllMp3Tracks();
             createStarfield();
             resizeConfettiCanvas();
             updateRealtimeClockAndTheme(true);
             setInterval(() => updateRealtimeClockAndTheme(false), 15000);
+        });
+
+        // Gắn các hàm ra window để sự kiện onclick/oninput trên HTML hoạt động với type="module"
+        Object.assign(window, {
+            toggleMusic,
+            playRandomTrack,
+            toggleTrackPickerMenu,
+            handleTrackSearchInput,
+            handleLocalMp3Upload,
+            handlePickTrackFromMenu,
+            openCollectionModal,
+            closeCollectionModal,
+            setCollectionFilter,
+            openLeaderboardModal,
+            closeLeaderboardModal,
+            openSettingsModal,
+            closeSettingsModal,
+            saveNameFromSettings,
+            handleVolumeSliderChange,
+            setTargetFps,
+            showModeSelectModal,
+            selectMode,
+            dismissMusicPrompt,
+            handleNameSubmit,
+            spinWheel,
+            resetBlockBlast,
+            hideWishToast
         });
     </script>
 </body>
