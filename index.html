@@ -312,7 +312,7 @@
     <div id="starfield"></div>
     <canvas id="confettiCanvas"></canvas>
     <div id="dragFloatingPiece"></div>
-    <audio id="lullabyAudio" preload="none"></audio>
+    <audio id="lullabyAudio" preload="auto"></audio>
 
     <header class="relative z-30 max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -611,333 +611,18 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const __app_id = 'bxh-blbl-web';
-        const __firebase_config = JSON.stringify({
-            apiKey: "AIzaSyA7BFYE8C2zQLZVpTM0xT74MSCEurE6JhQ",
-            authDomain: "bxh-blbl.firebaseapp.com",
-            projectId: "bxh-blbl",
-            storageBucket: "bxh-blbl.firebasestorage.app",
-            messagingSenderId: "792239649489",
-            appId: "1:792239649489:web:4057424336aa607bcb8bf0",
-            measurementId: "G-RVG4ZMP7S8"
-        });
-
-        const CLIENT_DEVICE_ID_KEY = 'wish_public_client_id_v1';
-        let cloudDb = null;
-        let cloudUserId = null;
-        let leaderboardEntries = [];
-        const cloudAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-
-        function getOrCreatePublicClientId() {
-            try {
-                const existing = window.localStorage.getItem(CLIENT_DEVICE_ID_KEY);
-                if (existing && existing.trim()) return existing.trim();
-                const generated = `player_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-                window.localStorage.setItem(CLIENT_DEVICE_ID_KEY, generated);
-                return generated;
-            } catch (_) {
-                return `player_${Math.random().toString(36).slice(2, 12)}`;
-            }
-        }
-
-        function updateCloudStatusBadge(text, isOnline = true) {
-            const badge = document.getElementById('cloudSyncBadge');
-            const label = document.getElementById('cloudSyncText');
-            if (!badge || !label) return;
-            label.textContent = text;
-            badge.title = text;
-            badge.className = isOnline
-                ? 'px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200 hidden sm:inline-flex items-center gap-1'
-                : 'px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-300/30 text-[11px] font-semibold text-amber-200 hidden sm:inline-flex items-center gap-1';
-        }
-
-        function getUserStateDocRef() {
-            if (!cloudDb || !cloudUserId) return null;
-            return doc(cloudDb, 'artifacts', cloudAppId, 'users', cloudUserId, 'userData', 'profileState');
-        }
-
-        function getLeaderboardDocRef() {
-            if (!cloudDb || !cloudUserId) return null;
-            return doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'blockBlastLeaderboard', cloudUserId);
-        }
-
-        async function syncLeaderboardRecord() {
-            const lbRef = getLeaderboardDocRef();
-            if (!lbRef || bbBestScore <= 0) return;
-            try {
-                await setDoc(lbRef, {
-                    uid: cloudUserId,
-                    name: hasSavedRecipientName && recipientName ? recipientName : 'Người chơi',
-                    bestScore: Number(bbBestScore) || 0,
-                    updatedAt: Date.now()
-                }, { merge: true });
-            } catch (_) {}
-        }
-
-        function renderLeaderboardList() {
-            const container = document.getElementById('leaderboardListContainer');
-            const countEl = document.getElementById('leaderboardPlayerCount');
-            if (!container) return;
-
-            const mergedMap = new Map();
-            leaderboardEntries.forEach((item) => {
-                if (item && Number(item.bestScore) > 0) {
-                    const key = item.uid || `${item.name}_${item.bestScore}`;
-                    mergedMap.set(key, {
-                        uid: item.uid || key,
-                        name: item.name || 'Người chơi',
-                        bestScore: Number(item.bestScore) || 0,
-                        updatedAt: Number(item.updatedAt) || 0
-                    });
-                }
-            });
-
-            if (Number(bbBestScore) > 0) {
-                const selfKey = cloudUserId || 'local_current_player';
-                const existingSelf = mergedMap.get(selfKey);
-                const selfScore = Math.max(Number(bbBestScore) || 0, existingSelf ? Number(existingSelf.bestScore) || 0 : 0);
-                mergedMap.set(selfKey, {
-                    uid: selfKey,
-                    name: hasSavedRecipientName && recipientName ? recipientName : (existingSelf?.name || 'Người chơi'),
-                    bestScore: selfScore,
-                    updatedAt: Date.now()
-                });
-            }
-
-            const sorted = Array.from(mergedMap.values())
-                .sort((a, b) => (Number(b.bestScore) || 0) - (Number(a.bestScore) || 0));
-
-            if (countEl) {
-                countEl.textContent = `${sorted.length} người chơi`;
-            }
-
-            if (sorted.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-8 px-4 rounded-2xl bg-white/5 border border-white/10 text-indigo-200/80 text-xs sm:text-sm">
-                        Chưa có kỷ lục nào trên bảng xếp hạng. Hãy chơi Block Blast để ghi tên mình lên Top 1 nhé! 🧩
-                    </div>
-                `;
-                return;
-            }
-
-            const medals = ['🥇', '🥈', '🥉'];
-            container.innerHTML = sorted.map((entry, index) => {
-                const selfKey = cloudUserId || 'local_current_player';
-                const isMe = entry.uid === selfKey;
-                const rankDisplay = index < 3 ? medals[index] : `#${index + 1}`;
-                const displayName = String(entry.name || 'Người chơi');
-                const scoreFormatted = (Number(entry.bestScore) || 0).toLocaleString('vi-VN');
-                return `
-                    <div class="p-3 rounded-2xl border flex items-center justify-between gap-3 ${isMe ? 'bg-amber-400/15 border-amber-300/45' : 'bg-white/5 border-white/10'}">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-8 text-center font-extrabold text-sm sm:text-base shrink-0">${rankDisplay}</span>
-                            <div class="min-w-0">
-                                <div class="font-bold text-xs sm:text-sm text-white truncate flex items-center gap-1.5">
-                                    <span>${displayName}</span>
-                                    ${isMe ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold shrink-0">Bạn</span>' : ''}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <div class="font-extrabold text-sm sm:text-base text-emerald-300">${scoreFormatted}</div>
-                            <div class="text-[10px] text-indigo-200/70">điểm</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function openLeaderboardModal() {
-            const modal = document.getElementById('leaderboardModal');
-            if (!modal) return;
-            syncLeaderboardRecord();
-            renderLeaderboardList();
-            modal.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                modal.classList.remove('opacity-0');
-            });
-        }
-
-        function closeLeaderboardModal() {
-            const modal = document.getElementById('leaderboardModal');
-            if (!modal) return;
-            modal.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                modal.classList.remove('pointer-events-none');
-            }, 300);
-        }
-
-        async function pushStateToCloud() {
-            const ref = getUserStateDocRef();
-            if (!ref) return;
-            try {
-                await setDoc(ref, {
-                    recipientName: hasSavedRecipientName ? recipientName : '',
-                    hasSavedRecipientName: Boolean(hasSavedRecipientName),
-                    volume: appVolume,
-                    fps: targetFps,
-                    collectedWishesJson: JSON.stringify(collectedWishes),
-                    bbBoardJson: JSON.stringify(bbBoard),
-                    bbTrayJson: JSON.stringify(bbTray),
-                    bbScore: bbScore,
-                    bbBestScore: bbBestScore,
-                    updatedAt: Date.now()
-                }, { merge: true });
-                await syncLeaderboardRecord();
-                updateCloudStatusBadge('Đã đồng bộ Online', true);
-            } catch (err) {
-                const reason = err?.code ? `Lỗi (${err.code})` : 'Lỗi ghi Firestore';
-                updateCloudStatusBadge(reason, false);
-            }
-        }
-
-        function applyCloudSnapshotData(data) {
-            if (!data || typeof data !== 'object') return;
-
-            if (data.hasSavedRecipientName && typeof data.recipientName === 'string' && data.recipientName.trim()) {
-                recipientName = data.recipientName.trim();
-                hasSavedRecipientName = true;
-                try {
-                    window.localStorage.setItem('wish_recipient_name_v1', recipientName);
-                } catch (_) {}
-                applyRecipientName(recipientName, false);
-
-                const nameModal = document.getElementById('nameInputModal');
-                if (nameModal && !nameModal.classList.contains('hidden')) {
-                    hideNameInputModal();
-                    showModeSelectModal();
-                }
-            }
-
-            if (typeof data.volume === 'number' && data.volume >= 0 && data.volume <= 1) {
-                appVolume = data.volume;
-                applyAudioVolume();
-            }
-            if ([30, 60, 90, 120].includes(Number(data.fps))) {
-                targetFps = Number(data.fps);
-                frameIntervalMs = 1000 / targetFps;
-            }
-            updateSettingsModalUI();
-
-            if (typeof data.collectedWishesJson === 'string') {
-                try {
-                    const parsedWishes = JSON.parse(data.collectedWishesJson);
-                    if (Array.isArray(parsedWishes)) {
-                        const map = new Map();
-                        [...parsedWishes, ...collectedWishes].forEach((item) => {
-                            if (item && item.id && !map.has(item.id)) {
-                                map.set(item.id, item);
-                            }
-                        });
-                        collectedWishes = Array.from(map.values());
-                        updateCollectionBadge();
-                    }
-                } catch (_) {}
-            }
-
-            if (typeof data.bbBestScore === 'number') {
-                bbBestScore = Math.max(bbBestScore, data.bbBestScore);
-                try {
-                    window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
-                        board: bbBoard,
-                        tray: bbTray,
-                        score: bbScore,
-                        bestScore: bbBestScore
-                    }));
-                } catch (_) {}
-            }
-            if (typeof data.bbBoardJson === 'string' && typeof data.bbTrayJson === 'string') {
-                try {
-                    const parsedBoard = JSON.parse(data.bbBoardJson);
-                    const parsedTray = JSON.parse(data.bbTrayJson);
-                    if (Array.isArray(parsedBoard) && parsedBoard.length === 8) {
-                        bbBoard = parsedBoard;
-                        bbTray = Array.isArray(parsedTray) && parsedTray.length === 3 ? parsedTray : bbTray;
-                        bbScore = Number(data.bbScore) || 0;
-                        bbBestScore = Math.max(bbBestScore, Number(data.bbBestScore) || 0);
-                        try {
-                            window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
-                                board: bbBoard,
-                                tray: bbTray,
-                                score: bbScore,
-                                bestScore: bbBestScore
-                            }));
-                        } catch (_) {}
-                        if (bbInitialized) {
-                            syncBoardDom();
-                            renderBbTray();
-                            updateBbScoreUI();
-                        }
-                    }
-                } catch (_) {}
-            }
-        }
-
-        async function initOnlineServerSync() {
-            try {
-                if (typeof __firebase_config === 'undefined') {
-                    updateCloudStatusBadge('Chế độ cục bộ', false);
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                cloudDb = getFirestore(app);
-                cloudUserId = getOrCreatePublicClientId();
-                updateCloudStatusBadge('Đang kiểm tra DB...', true);
-
-                const ref = getUserStateDocRef();
-                if (!ref) return;
-
-                const snap = await getDoc(ref);
-                if (snap.exists()) {
-                    applyCloudSnapshotData(snap.data());
-                    updateCloudStatusBadge('Máy chủ Online', true);
-                } else {
-                    await pushStateToCloud();
-                }
-
-                onSnapshot(ref, (docSnap) => {
-                    if (docSnap.exists()) {
-                        applyCloudSnapshotData(docSnap.data());
-                        updateCloudStatusBadge('Máy chủ Online', true);
-                    }
-                }, (err) => {
-                    const reason = err?.code ? `Lỗi (${err.code})` : 'Chặn quyền DB';
-                    updateCloudStatusBadge(reason, false);
-                });
-
-                const lbColRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'blockBlastLeaderboard');
-                onSnapshot(lbColRef, (querySnap) => {
-                    const list = [];
-                    querySnap.forEach((docItem) => {
-                        const d = docItem.data();
-                        if (d) {
-                            list.push({
-                                uid: d.uid || docItem.id,
-                                name: d.name || 'Người chơi',
-                                bestScore: Number(d.bestScore) || 0,
-                                updatedAt: Number(d.updatedAt) || 0
-                            });
-                        }
-                    });
-                    leaderboardEntries = list;
-                    renderLeaderboardList();
-                }, () => {});
-            } catch (err) {
-                const reason = err?.code ? `Lỗi (${err.code})` : 'Ngoại tuyến';
-                updateCloudStatusBadge(reason, false);
-            }
-        }
-
+    <script>
         // --- 1. CẤU HÌNH ÂM LƯỢNG, FPS & TỐI ƯU HIỆU NĂNG ---
         let appVolume = 0.75;
         let targetFps = 60;
         let frameIntervalMs = 1000 / 60;
+
+        function applyAudioVolume() {
+            const el = document.getElementById('lullabyAudio');
+            if (el) {
+                el.volume = Math.max(0, Math.min(1, appVolume));
+            }
+        }
 
         function loadAppSettings() {
             applyAudioVolume();
@@ -945,7 +630,9 @@
         }
 
         function saveAppSettings() {
-            pushStateToCloud();
+            if (typeof window.pushStateToCloud === 'function') {
+                window.pushStateToCloud();
+            }
         }
 
         // --- 3. BỘ SƯU TẬP LỜI CHÚC (ĐỒNG BỘ TRỰC TUYẾN) ---
@@ -958,7 +645,9 @@
 
         function saveCollectedWishes() {
             updateCollectionBadge();
-            pushStateToCloud();
+            if (typeof window.pushStateToCloud === 'function') {
+                window.pushStateToCloud();
+            }
         }
 
         function handleVolumeSliderChange(val) {
@@ -1283,7 +972,9 @@
                 try {
                     window.localStorage.setItem('wish_recipient_name_v1', recipientName);
                 } catch (_) {}
-                pushStateToCloud();
+                if (typeof window.pushStateToCloud === 'function') {
+                    window.pushStateToCloud();
+                }
             }
 
             const titleText = activePeriod.titleTemplate.replace(/\{name\}/g, recipientName);
@@ -1458,12 +1149,6 @@
         let isMusicPlaying = false;
         let trackSearchQuery = '';
         const audioEl = document.getElementById('lullabyAudio');
-
-        function applyAudioVolume() {
-            if (audioEl) {
-                audioEl.volume = Math.max(0, Math.min(1, appVolume));
-            }
-        }
 
         function formatTrackDisplayName(track) {
             if (!track) return 'Chưa chọn bài';
@@ -1980,7 +1665,9 @@
                     bestScore: bbBestScore
                 }));
             } catch (_) {}
-            pushStateToCloud();
+            if (typeof window.pushStateToCloud === 'function') {
+                window.pushStateToCloud();
+            }
         }
 
         function loadBlockBlastState() {
@@ -2032,7 +1719,9 @@
             const bestEl = document.getElementById('bbBestScore');
             if (scoreEl) scoreEl.textContent = String(bbScore);
             if (bestEl) bestEl.textContent = String(bbBestScore);
-            renderLeaderboardList();
+            if (typeof window.renderLeaderboardList === 'function') {
+                window.renderLeaderboardList();
+            }
         }
 
         function buildBoardDomOnce() {
@@ -2474,30 +2163,6 @@
             }
         }
 
-        window.toggleMusic = toggleMusic;
-        window.playRandomTrack = playRandomTrack;
-        window.toggleTrackPickerMenu = toggleTrackPickerMenu;
-        window.handleTrackSearchInput = handleTrackSearchInput;
-        window.selectTrackByIndex = selectTrackByIndex;
-        window.handleLocalMp3Upload = handleLocalMp3Upload;
-        window.openCollectionModal = openCollectionModal;
-        window.closeCollectionModal = closeCollectionModal;
-        window.setCollectionFilter = setCollectionFilter;
-        window.openLeaderboardModal = openLeaderboardModal;
-        window.closeLeaderboardModal = closeLeaderboardModal;
-        window.showModeSelectModal = showModeSelectModal;
-        window.dismissMusicPrompt = dismissMusicPrompt;
-        window.handleNameSubmit = handleNameSubmit;
-        window.selectMode = selectMode;
-        window.spinWheel = spinWheel;
-        window.resetBlockBlast = resetBlockBlast;
-        window.hideWishToast = hideWishToast;
-        window.openSettingsModal = openSettingsModal;
-        window.closeSettingsModal = closeSettingsModal;
-        window.saveNameFromSettings = saveNameFromSettings;
-        window.handleVolumeSliderChange = handleVolumeSliderChange;
-        window.setTargetFps = setTargetFps;
-
         function bootstrapApp() {
             loadAppSettings();
             createStarfield();
@@ -2512,11 +2177,347 @@
             loadBlockBlastState();
             updateRealtimeClockAndTheme(true);
             updateTrackUi();
-            initOnlineServerSync();
+            if (typeof window.initOnlineServerSync === 'function') {
+                window.initOnlineServerSync();
+            }
             setInterval(() => updateRealtimeClockAndTheme(false), 30000);
         }
 
-        bootstrapApp();
+        window.bootstrapApp = bootstrapApp;
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const __app_id = 'bxh-blbl-web';
+        const __firebase_config = JSON.stringify({
+            apiKey: "AIzaSyA7BFYE8C2zQLZVpTM0xT74MSCEurE6JhQ",
+            authDomain: "bxh-blbl.firebaseapp.com",
+            projectId: "bxh-blbl",
+            storageBucket: "bxh-blbl.firebasestorage.app",
+            messagingSenderId: "792239649489",
+            appId: "1:792239649489:web:4057424336aa607bcb8bf0",
+            measurementId: "G-RVG4ZMP7S8"
+        });
+
+        const CLIENT_DEVICE_ID_KEY = 'wish_public_client_id_v1';
+        let cloudDb = null;
+        let cloudUserId = null;
+        let leaderboardEntries = [];
+        const cloudAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        function getOrCreatePublicClientId() {
+            try {
+                const existing = window.localStorage.getItem(CLIENT_DEVICE_ID_KEY);
+                if (existing && existing.trim()) return existing.trim();
+                const generated = `player_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+                window.localStorage.setItem(CLIENT_DEVICE_ID_KEY, generated);
+                return generated;
+            } catch (_) {
+                return `player_${Math.random().toString(36).slice(2, 12)}`;
+            }
+        }
+
+        function updateCloudStatusBadge(text, isOnline = true) {
+            const badge = document.getElementById('cloudSyncBadge');
+            const label = document.getElementById('cloudSyncText');
+            if (!badge || !label) return;
+            label.textContent = text;
+            badge.title = text;
+            badge.className = isOnline
+                ? 'px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200 hidden sm:inline-flex items-center gap-1'
+                : 'px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-300/30 text-[11px] font-semibold text-amber-200 hidden sm:inline-flex items-center gap-1';
+        }
+
+        function getUserStateDocRef() {
+            if (!cloudDb || !cloudUserId) return null;
+            return doc(cloudDb, 'artifacts', cloudAppId, 'users', cloudUserId, 'userData', 'profileState');
+        }
+
+        function getLeaderboardDocRef() {
+            if (!cloudDb || !cloudUserId) return null;
+            return doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'blockBlastLeaderboard', cloudUserId);
+        }
+
+        async function syncLeaderboardRecord() {
+            const lbRef = getLeaderboardDocRef();
+            if (!lbRef || bbBestScore <= 0) return;
+            try {
+                await setDoc(lbRef, {
+                    uid: cloudUserId,
+                    name: hasSavedRecipientName && recipientName ? recipientName : 'Người chơi',
+                    bestScore: Number(bbBestScore) || 0,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (_) {}
+        }
+
+        function renderLeaderboardList() {
+            const container = document.getElementById('leaderboardListContainer');
+            const countEl = document.getElementById('leaderboardPlayerCount');
+            if (!container) return;
+
+            const mergedMap = new Map();
+            leaderboardEntries.forEach((item) => {
+                if (item && Number(item.bestScore) > 0) {
+                    const key = item.uid || `${item.name}_${item.bestScore}`;
+                    mergedMap.set(key, {
+                        uid: item.uid || key,
+                        name: item.name || 'Người chơi',
+                        bestScore: Number(item.bestScore) || 0,
+                        updatedAt: Number(item.updatedAt) || 0
+                    });
+                }
+            });
+
+            if (Number(bbBestScore) > 0) {
+                const selfKey = cloudUserId || 'local_current_player';
+                const existingSelf = mergedMap.get(selfKey);
+                const selfScore = Math.max(Number(bbBestScore) || 0, existingSelf ? Number(existingSelf.bestScore) || 0 : 0);
+                mergedMap.set(selfKey, {
+                    uid: selfKey,
+                    name: hasSavedRecipientName && recipientName ? recipientName : (existingSelf?.name || 'Người chơi'),
+                    bestScore: selfScore,
+                    updatedAt: Date.now()
+                });
+            }
+
+            const sorted = Array.from(mergedMap.values())
+                .sort((a, b) => (Number(b.bestScore) || 0) - (Number(a.bestScore) || 0));
+
+            if (countEl) {
+                countEl.textContent = `${sorted.length} người chơi`;
+            }
+
+            if (sorted.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-white/5 border border-white/10 text-indigo-200/80 text-xs sm:text-sm">
+                        Chưa có kỷ lục nào trên bảng xếp hạng. Hãy chơi Block Blast để ghi tên mình lên Top 1 nhé! 🧩
+                    </div>
+                `;
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉'];
+            container.innerHTML = sorted.map((entry, index) => {
+                const selfKey = cloudUserId || 'local_current_player';
+                const isMe = entry.uid === selfKey;
+                const rankDisplay = index < 3 ? medals[index] : `#${index + 1}`;
+                const displayName = String(entry.name || 'Người chơi');
+                const scoreFormatted = (Number(entry.bestScore) || 0).toLocaleString('vi-VN');
+                return `
+                    <div class="p-3 rounded-2xl border flex items-center justify-between gap-3 ${isMe ? 'bg-amber-400/15 border-amber-300/45' : 'bg-white/5 border-white/10'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 text-center font-extrabold text-sm sm:text-base shrink-0">${rankDisplay}</span>
+                            <div class="min-w-0">
+                                <div class="font-bold text-xs sm:text-sm text-white truncate flex items-center gap-1.5">
+                                    <span>${displayName}</span>
+                                    ${isMe ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold shrink-0">Bạn</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-extrabold text-sm sm:text-base text-emerald-300">${scoreFormatted}</div>
+                            <div class="text-[10px] text-indigo-200/70">điểm</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openLeaderboardModal() {
+            const modal = document.getElementById('leaderboardModal');
+            if (!modal) return;
+            syncLeaderboardRecord();
+            renderLeaderboardList();
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+            });
+        }
+
+        function closeLeaderboardModal() {
+            const modal = document.getElementById('leaderboardModal');
+            if (!modal) return;
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('pointer-events-none');
+            }, 300);
+        }
+
+        async function pushStateToCloud() {
+            const ref = getUserStateDocRef();
+            if (!ref) return;
+            try {
+                await setDoc(ref, {
+                    recipientName: hasSavedRecipientName ? recipientName : '',
+                    hasSavedRecipientName: Boolean(hasSavedRecipientName),
+                    volume: appVolume,
+                    fps: targetFps,
+                    collectedWishesJson: JSON.stringify(collectedWishes),
+                    bbBoardJson: JSON.stringify(bbBoard),
+                    bbTrayJson: JSON.stringify(bbTray),
+                    bbScore: bbScore,
+                    bbBestScore: bbBestScore,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                await syncLeaderboardRecord();
+                updateCloudStatusBadge('Đã đồng bộ Online', true);
+            } catch (err) {
+                const reason = err?.code ? `Lỗi (${err.code})` : 'Lỗi ghi Firestore';
+                updateCloudStatusBadge(reason, false);
+            }
+        }
+
+        function applyCloudSnapshotData(data) {
+            if (!data || typeof data !== 'object') return;
+
+            if (data.hasSavedRecipientName && typeof data.recipientName === 'string' && data.recipientName.trim()) {
+                recipientName = data.recipientName.trim();
+                hasSavedRecipientName = true;
+                try {
+                    window.localStorage.setItem('wish_recipient_name_v1', recipientName);
+                } catch (_) {}
+                applyRecipientName(recipientName, false);
+
+                const nameModal = document.getElementById('nameInputModal');
+                if (nameModal && !nameModal.classList.contains('hidden')) {
+                    hideNameInputModal();
+                    showModeSelectModal();
+                }
+            }
+
+            if (typeof data.volume === 'number' && data.volume >= 0 && data.volume <= 1) {
+                appVolume = data.volume;
+                applyAudioVolume();
+            }
+            if ([30, 60, 90, 120].includes(Number(data.fps))) {
+                targetFps = Number(data.fps);
+                frameIntervalMs = 1000 / targetFps;
+            }
+            updateSettingsModalUI();
+
+            if (typeof data.collectedWishesJson === 'string') {
+                try {
+                    const parsedWishes = JSON.parse(data.collectedWishesJson);
+                    if (Array.isArray(parsedWishes)) {
+                        const map = new Map();
+                        [...parsedWishes, ...collectedWishes].forEach((item) => {
+                            if (item && item.id && !map.has(item.id)) {
+                                map.set(item.id, item);
+                            }
+                        });
+                        collectedWishes = Array.from(map.values());
+                        updateCollectionBadge();
+                    }
+                } catch (_) {}
+            }
+
+            if (typeof data.bbBestScore === 'number') {
+                bbBestScore = Math.max(bbBestScore, data.bbBestScore);
+                try {
+                    window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
+                        board: bbBoard,
+                        tray: bbTray,
+                        score: bbScore,
+                        bestScore: bbBestScore
+                    }));
+                } catch (_) {}
+            }
+            if (typeof data.bbBoardJson === 'string' && typeof data.bbTrayJson === 'string') {
+                try {
+                    const parsedBoard = JSON.parse(data.bbBoardJson);
+                    const parsedTray = JSON.parse(data.bbTrayJson);
+                    if (Array.isArray(parsedBoard) && parsedBoard.length === 8) {
+                        bbBoard = parsedBoard;
+                        bbTray = Array.isArray(parsedTray) && parsedTray.length === 3 ? parsedTray : bbTray;
+                        bbScore = Number(data.bbScore) || 0;
+                        bbBestScore = Math.max(bbBestScore, Number(data.bbBestScore) || 0);
+                        try {
+                            window.localStorage.setItem(BB_STORAGE_KEY, JSON.stringify({
+                                board: bbBoard,
+                                tray: bbTray,
+                                score: bbScore,
+                                bestScore: bbBestScore
+                            }));
+                        } catch (_) {}
+                        if (bbInitialized) {
+                            syncBoardDom();
+                            renderBbTray();
+                            updateBbScoreUI();
+                        }
+                    }
+                } catch (_) {}
+            }
+        }
+
+        async function initOnlineServerSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateCloudStatusBadge('Chế độ cục bộ', false);
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                cloudDb = getFirestore(app);
+                cloudUserId = getOrCreatePublicClientId();
+                updateCloudStatusBadge('Đang kiểm tra DB...', true);
+
+                const ref = getUserStateDocRef();
+                if (!ref) return;
+
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    applyCloudSnapshotData(snap.data());
+                    updateCloudStatusBadge('Máy chủ Online', true);
+                } else {
+                    await pushStateToCloud();
+                }
+
+                onSnapshot(ref, (docSnap) => {
+                    if (docSnap.exists()) {
+                        applyCloudSnapshotData(docSnap.data());
+                        updateCloudStatusBadge('Máy chủ Online', true);
+                    }
+                }, (err) => {
+                    const reason = err?.code ? `Lỗi (${err.code})` : 'Chặn quyền DB';
+                    updateCloudStatusBadge(reason, false);
+                });
+
+                const lbColRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'blockBlastLeaderboard');
+                onSnapshot(lbColRef, (querySnap) => {
+                    const list = [];
+                    querySnap.forEach((docItem) => {
+                        const d = docItem.data();
+                        if (d) {
+                            list.push({
+                                uid: d.uid || docItem.id,
+                                name: d.name || 'Người chơi',
+                                bestScore: Number(d.bestScore) || 0,
+                                updatedAt: Number(d.updatedAt) || 0
+                            });
+                        }
+                    });
+                    leaderboardEntries = list;
+                    renderLeaderboardList();
+                }, () => {});
+            } catch (err) {
+                const reason = err?.code ? `Lỗi (${err.code})` : 'Ngoại tuyến';
+                updateCloudStatusBadge(reason, false);
+            }
+        }
+
+        window.pushStateToCloud = pushStateToCloud;
+        window.renderLeaderboardList = renderLeaderboardList;
+        window.initOnlineServerSync = initOnlineServerSync;
+        window.openLeaderboardModal = openLeaderboardModal;
+        window.closeLeaderboardModal = closeLeaderboardModal;
+
+        if (typeof window.bootstrapApp === 'function') {
+            window.bootstrapApp();
+        }
     </script>
 </body>
 </html>
