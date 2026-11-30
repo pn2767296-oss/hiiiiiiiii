@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chúc bạn buổi tối vui vẻ</title>
+    <title>Chúc bạn buổi chiều chơi game vui vẻ</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -399,10 +399,10 @@
     <main class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 pt-4 pb-12">
         <div class="text-center mb-5 sm:mb-7">
             <h1 id="mainHeading" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow">
-                Chúc bạn buổi tối vui vẻ
+                Chúc bạn buổi chiều chơi game vui vẻ
             </h1>
             <p id="trackInfoText" class="text-xs text-indigo-200/80 mt-1">
-                Đang tự quét nhạc (.mp3) trên GitHub hoặc thêm từ máy...
+                Đang tự quét nhạc (.mp3) &amp; trò chơi trong thư mục games/ trên GitHub...
             </p>
         </div>
 
@@ -471,6 +471,27 @@
                 </p>
             </div>
         </section>
+
+        <section id="customGameSection" class="hidden max-w-4xl mx-auto">
+            <div class="glass-panel rounded-3xl p-3 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-xl">🕹️</span>
+                        <h2 id="customGameHeading" class="text-base sm:text-lg font-extrabold text-amber-200 truncate">Trò chơi mới</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="reloadCustomGameFrame()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
+                            ↻ Tải lại trò
+                        </button>
+                        <button type="button" onclick="showModeSelectModal()" class="px-3 py-1.5 rounded-xl bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/35 text-pink-100 text-xs font-semibold transition">
+                            Đổi trò ⇄
+                        </button>
+                    </div>
+                </div>
+                <iframe id="customGameIframe" title="Trò chơi mở rộng" class="w-full h-[540px] sm:h-[620px] rounded-2xl bg-slate-950/80 border border-white/15" allow="autoplay; fullscreen"></iframe>
+                <p id="customGameHint" class="text-[11px] text-indigo-200/75 mt-2 text-center"></p>
+            </div>
+        </section>
     </main>
 
     <div id="musicPromptModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
@@ -492,34 +513,35 @@
     </div>
 
     <div id="modeSelectModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center max-h-[88vh] flex flex-col">
             <div class="text-3xl mb-2">🌙</div>
             <h2 class="text-xl font-bold mb-1">Chọn chế độ trải nghiệm</h2>
-            <p class="text-xs sm:text-sm text-indigo-100/80 mb-5">
-                Mỗi chế độ đều có lời chúc riêng và tự lưu vào bộ sưu tập của bạn.
+            <p class="text-xs sm:text-sm text-indigo-100/80 mb-4">
+                Mỗi chế độ đều có lời chúc riêng hoặc tự nhận thêm trò trong thư mục <code>games/</code> trên GitHub.
             </p>
-            <div class="space-y-3 text-left">
-                <button onclick="chooseMode('box')" class="w-full p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex items-center gap-3.5 transition">
+            <div class="space-y-2.5 text-left overflow-y-auto custom-scroll pr-1 flex-1">
+                <button onclick="chooseMode('box')" class="w-full p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex items-center gap-3.5 transition">
                     <span class="text-2xl">🎁</span>
                     <div>
                         <div class="font-bold text-sm sm:text-base text-amber-200">9 Hộp Quà Lời Chúc</div>
                         <div class="text-xs text-indigo-100/75">1 lượt mở duy nhất mỗi lần — chọn chiếc hộp thu hút bạn.</div>
                     </div>
                 </button>
-                <button onclick="chooseMode('wheel')" class="w-full p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex items-center gap-3.5 transition">
+                <button onclick="chooseMode('wheel')" class="w-full p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex items-center gap-3.5 transition">
                     <span class="text-2xl">🎡</span>
                     <div>
                         <div class="font-bold text-sm sm:text-base text-pink-200">Vòng Quay 20 Lời Chúc</div>
                         <div class="text-xs text-indigo-100/75">1 lượt quay may mắn với 20 thông điệp dịu dàng.</div>
                     </div>
                 </button>
-                <button onclick="chooseMode('blockblast')" class="w-full p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex items-center gap-3.5 transition">
+                <button onclick="chooseMode('blockblast')" class="w-full p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex items-center gap-3.5 transition">
                     <span class="text-2xl">🧩</span>
                     <div>
-                        <div class="font-bold text-sm sm:text-base text-emerald-200">Block Blast Thư Giãn</div>
+                        <div id="blockBlastModeTitle" class="font-bold text-sm sm:text-base text-emerald-200">Xếp hình cùng bạn</div>
                         <div class="text-xs text-indigo-100/75">Xếp khối ghi điểm, phá kỷ lục &amp; mở khóa lời chúc.</div>
                     </div>
                 </button>
+                <div id="dynamicGamesList" class="space-y-2 pt-1"></div>
             </div>
         </div>
     </div>
@@ -550,7 +572,7 @@
     <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-panel max-w-md w-full rounded-3xl p-6 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between mb-3">
-                <h3 class="text-lg font-extrabold text-amber-200">🏆 Bảng xếp hạng Block Blast</h3>
+                <h3 id="leaderboardModalTitle" class="text-lg font-extrabold text-amber-200">🏆 Bảng xếp hạng Xếp hình</h3>
                 <button onclick="closeLeaderboardModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
             </div>
             <p class="text-xs text-indigo-200/75 mb-3">
@@ -576,7 +598,7 @@
                         <span id="accountStatusPill" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-indigo-100">Chưa đăng nhập</span>
                     </div>
                     <p class="text-[11px] text-indigo-100/80 leading-relaxed">
-                        Đăng ký hoặc đăng nhập bằng <strong>Tên tài khoản + Mật khẩu</strong> để sang máy khác vẫn giữ nguyên tên, kỷ lục Block Blast, lượt mở/quay, bộ sưu tập lời chúc và cài đặt.
+                        Đăng ký hoặc đăng nhập bằng <strong>Tên tài khoản + Mật khẩu</strong> để sang máy khác vẫn giữ nguyên tên, kỷ lục Xếp hình, lượt mở/quay, bộ sưu tập lời chúc và cài đặt.
                     </p>
                     <div id="authLoggedOutBox" class="space-y-2">
                         <input id="authUsernameInput" type="text" maxlength="24" placeholder="Tên tài khoản (VD: phuc_ngungo)" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
@@ -613,8 +635,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-indigo-200 mb-1">Tiêu đề trang chính (để trống để tự động theo buổi &amp; tên)</label>
-                    <input id="settingHeading" type="text" maxlength="60" placeholder="Tự động: Chúc bạn buổi ... <tên> vui vẻ" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-300">
+                    <label class="block text-xs font-semibold text-indigo-200 mb-1">Tiêu đề trang chính (để trống để tự động theo tên &amp; buổi)</label>
+                    <input id="settingHeading" type="text" maxlength="60" placeholder="Tự động: Chúc <tên> <buổi> chơi game vui vẻ" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-300">
                 </div>
 
                 <div>
@@ -756,6 +778,7 @@
         let wheelAngle = 0;
         let isSpinningWheel = false;
         let dragState = null;
+        let discoveredGames = [];
 
         function loadLocalState() {
             try {
@@ -1333,6 +1356,10 @@
         window.openLeaderboardModal = async function () {
             const modal = document.getElementById('leaderboardModal');
             const listEl = document.getElementById('leaderboardList');
+            const modalTitle = document.getElementById('leaderboardModalTitle');
+            if (modalTitle) {
+                modalTitle.textContent = `🏆 Bảng xếp hạng ${getPuzzleGameTitle()}`;
+            }
             modal.classList.remove('hidden');
             listEl.innerHTML = '<div class="text-center text-xs text-indigo-200/70 py-6">Đang tải bảng xếp hạng...</div>';
 
@@ -1369,7 +1396,7 @@
             const myId = getActiveUserId();
 
             if (!topRows.length) {
-                listEl.innerHTML = '<div class="text-center text-xs text-indigo-200/70 py-6">Chưa có điểm nào trên bảng xếp hạng. Hãy chơi Block Blast để ghi danh!</div>';
+                listEl.innerHTML = `<div class="text-center text-xs text-indigo-200/70 py-6">Chưa có điểm nào trên bảng xếp hạng. Hãy chơi ${escapeHtml(getPuzzleGameTitle())} để ghi danh!</div>`;
                 return;
             }
 
@@ -1392,15 +1419,15 @@
             document.getElementById('leaderboardModal').classList.add('hidden');
         };
 
-        // --- HỆ THỐNG TỰ QUÉT NHẠC .MP3 TỪ REPO GITHUB ---
-        function formatTrackDisplayName(rawName) {
+        // --- HỆ THỐNG TỰ QUÉT NHẠC .MP3 & TRÒ CHƠI THƯ MỤC games/ TỪ REPO GITHUB ---
+        function formatItemDisplayName(rawName) {
             const clean = decodeURIComponent(String(rawName || ''))
                 .split('/').pop()
-                .replace(/\.mp3$/i, '')
+                .replace(/\.(mp3|html)$/i, '')
                 .replace(/[_-]+/g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim();
-            if (!clean) return 'Bản nhạc thư giãn';
+            if (!clean) return 'Mục mới';
             return clean.charAt(0).toUpperCase() + clean.slice(1);
         }
 
@@ -1421,7 +1448,7 @@
             return { owner, repo, basePrefix };
         }
 
-        function buildMp3UrlFromRepoPath(filePath, ctx) {
+        function buildAssetUrlFromRepoPath(filePath, ctx) {
             const cleanPath = String(filePath || '').replace(/^\/+/, '');
             const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
             if (ctx.basePrefix) {
@@ -1430,10 +1457,53 @@
             return `https://raw.githubusercontent.com/${ctx.owner}/${ctx.repo}/HEAD/${encodedPath}`;
         }
 
-        async function scanGithubRepositoryMp3() {
+        function buildGameFrameUrl(filePath, ctx) {
+            const cleanPath = String(filePath || '').replace(/^\/+/, '');
+            const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+            if (ctx.basePrefix) {
+                return `${ctx.basePrefix}/${encodedPath}`;
+            }
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                return `${window.location.origin}/${encodedPath}`;
+            }
+            return `https://raw.githack.com/${ctx.owner}/${ctx.repo}/main/${encodedPath}`;
+        }
+
+        function renderDynamicGamesMenu() {
+            const container = document.getElementById('dynamicGamesList');
+            if (!container) return;
+            if (!discoveredGames.length) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = `
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-200/90 px-1 pt-1">
+                    Trò chơi mới tự nhận từ games/
+                </div>
+                ${discoveredGames.map((g) => `
+                    <button type="button" onclick="chooseMode('game:${escapeHtml(g.id)}')" class="w-full p-3.5 rounded-2xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-300/30 flex items-center gap-3.5 transition">
+                        <span class="text-2xl">🕹️</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm sm:text-base text-amber-200 truncate">${escapeHtml(g.title)}</div>
+                            <div class="text-xs text-indigo-100/75 truncate">${escapeHtml(g.path)}</div>
+                        </div>
+                    </button>
+                `).join('')}
+            `;
+        }
+
+        window.reloadCustomGameFrame = function () {
+            const iframe = document.getElementById('customGameIframe');
+            if (iframe && iframe.dataset.src) {
+                iframe.src = iframe.dataset.src;
+            }
+        };
+
+        async function scanGithubRepositoryAssets() {
             const infoEl = document.getElementById('trackInfoText');
             const ctx = detectGithubRepoContext();
-            const foundPaths = new Set();
+            const foundMp3Paths = new Set();
+            const foundGamePaths = new Set();
 
             const branches = ['main', 'master'];
             for (const branch of branches) {
@@ -1443,16 +1513,19 @@
                     if (res.ok) {
                         const data = await res.json();
                         (data.tree || []).forEach((item) => {
-                            if (item.type === 'blob' && typeof item.path === 'string' && /\.mp3$/i.test(item.path)) {
-                                foundPaths.add(item.path);
+                            if (item.type !== 'blob' || typeof item.path !== 'string') return;
+                            if (/\.mp3$/i.test(item.path)) {
+                                foundMp3Paths.add(item.path);
+                            } else if (/^games\/[^/]+\.html$/i.test(item.path)) {
+                                foundGamePaths.add(item.path);
                             }
                         });
-                        if (foundPaths.size > 0) break;
+                        if (foundMp3Paths.size > 0 || foundGamePaths.size > 0) break;
                     }
                 } catch {}
             }
 
-            if (foundPaths.size === 0) {
+            if (foundMp3Paths.size === 0) {
                 const foldersToCheck = ['', 'music', 'nhac', 'mp3', 'audio', 'songs'];
                 for (const folder of foldersToCheck) {
                     try {
@@ -1465,7 +1538,7 @@
                             if (Array.isArray(list)) {
                                 list.forEach((entry) => {
                                     if (entry.type === 'file' && typeof entry.path === 'string' && /\.mp3$/i.test(entry.path)) {
-                                        foundPaths.add(entry.path);
+                                        foundMp3Paths.add(entry.path);
                                     }
                                 });
                             }
@@ -1474,14 +1547,41 @@
                 }
             }
 
-            const repoTracks = Array.from(foundPaths).map((path) => ({
-                title: formatTrackDisplayName(path),
-                url: buildMp3UrlFromRepoPath(path, ctx),
+            if (foundGamePaths.size === 0) {
+                try {
+                    const gameRes = await fetch(`https://api.github.com/repos/${ctx.owner}/${ctx.repo}/contents/games`, { cache: 'no-store' });
+                    if (gameRes.ok) {
+                        const list = await gameRes.json();
+                        if (Array.isArray(list)) {
+                            list.forEach((entry) => {
+                                if (entry.type === 'file' && typeof entry.path === 'string' && /\.html$/i.test(entry.path)) {
+                                    foundGamePaths.add(entry.path);
+                                }
+                            });
+                        }
+                    }
+                } catch {}
+            }
+
+            const repoTracks = Array.from(foundMp3Paths).map((path) => ({
+                title: formatItemDisplayName(path),
+                url: buildAssetUrlFromRepoPath(path, ctx),
                 isLocal: false
             }));
 
             const localExisting = playlistTracks.filter((t) => t.isLocal);
             playlistTracks = [...repoTracks, ...localExisting];
+
+            discoveredGames = Array.from(foundGamePaths).map((path) => {
+                const slug = path.replace(/^games\//i, '').replace(/\.html$/i, '');
+                return {
+                    id: encodeURIComponent(slug),
+                    title: formatItemDisplayName(path),
+                    path,
+                    url: buildGameFrameUrl(path, ctx)
+                };
+            });
+            renderDynamicGamesMenu();
 
             if (playlistTracks.length > 0) {
                 if (currentTrackIndex < 0 || currentTrackIndex >= playlistTracks.length) {
@@ -1491,17 +1591,22 @@
                 if (!audio.src) {
                     audio.src = playlistTracks[currentTrackIndex].url;
                 }
-                if (infoEl) {
-                    infoEl.textContent = `Đã tải ${repoTracks.length} bài .mp3 từ GitHub (${ctx.repo}) — bấm 🎶 để chọn bài hoặc thêm từ máy.`;
-                }
-            } else {
-                if (infoEl) {
-                    infoEl.textContent = `Chưa thấy file .mp3 trên repo ${ctx.repo} — hãy upload .mp3 lên GitHub hoặc bấm 🎶 > "Thêm .mp3 từ máy".`;
+            }
+
+            if (infoEl) {
+                const gameNote = discoveredGames.length > 0 ? ` • ${discoveredGames.length} trò ở games/` : '';
+                if (playlistTracks.length > 0) {
+                    infoEl.textContent = `Đã tải ${repoTracks.length} bài .mp3 từ GitHub (${ctx.repo})${gameNote}.`;
+                } else {
+                    infoEl.textContent = `Đã quét repo ${ctx.repo}${gameNote} — upload .mp3 hoặc thêm game vào thư mục games/ để tự nhận.`;
                 }
             }
 
             renderTrackPickerList();
             updateCurrentTrackChip();
+            if (typeof state.mode === 'string' && state.mode.startsWith('game:')) {
+                renderAllModes();
+            }
         }
 
         function updateCurrentTrackChip() {
@@ -1593,7 +1698,7 @@
                 const url = URL.createObjectURL(file);
                 const idx = playlistTracks.length;
                 playlistTracks.push({
-                    title: formatTrackDisplayName(file.name),
+                    title: formatItemDisplayName(file.name),
                     url,
                     isLocal: true
                 });
@@ -1673,7 +1778,7 @@
             }
         };
 
-        // --- SAO, THỜI GIAN & TIÊU ĐỀ ĐỘNG THEO BUỔI + TÊN ---
+        // --- SAO, THỜI GIAN & TIÊU ĐỀ ĐỘNG THEO TÊN ĐĂNG NHẬP + BUỔI ---
         function createStarfield() {
             const container = document.getElementById('starfield');
             if (!container) return;
@@ -1706,21 +1811,25 @@
             return { label: 'Buổi tối', lower: 'buổi tối', top: '#090d16', mid: '#161b33', bottom: '#2a2448' };
         }
 
+        function getActivePlayerLabel() {
+            const loginName = (accountSession?.displayUsername || '').trim();
+            if (loginName) return loginName;
+            const rawUserName = (state.userName || '').trim();
+            if (rawUserName && rawUserName !== 'Người chơi mới') return rawUserName;
+            return 'bạn';
+        }
+
+        function getPuzzleGameTitle() {
+            return `Xếp hình cùng ${getActivePlayerLabel()}`;
+        }
+
         function buildDynamicGreetingTitle() {
             const customHeading = (state.heading || '').trim();
             if (customHeading) return customHeading;
 
             const session = getCurrentSessionInfo();
-            const rawUserName = (state.userName || '').trim();
-            const loginName = (accountSession?.displayUsername || '').trim();
-            const displayName = rawUserName && rawUserName !== 'Người chơi mới'
-                ? rawUserName
-                : (loginName || rawUserName);
-
-            if (displayName && displayName !== 'Người chơi mới') {
-                return `Chúc bạn ${session.lower} ${displayName} vui vẻ`;
-            }
-            return `Chúc bạn ${session.lower} vui vẻ`;
+            const playerLabel = getActivePlayerLabel();
+            return `Chúc ${playerLabel} ${session.lower} chơi game vui vẻ`;
         }
 
         function updateDynamicHeading() {
@@ -1728,6 +1837,11 @@
             const titleText = buildDynamicGreetingTitle();
             if (headingEl) headingEl.textContent = titleText;
             document.title = titleText;
+
+            const modeTitleEl = document.getElementById('blockBlastModeTitle');
+            if (modeTitleEl) modeTitleEl.textContent = getPuzzleGameTitle();
+            const lbTitleEl = document.getElementById('leaderboardModalTitle');
+            if (lbTitleEl) lbTitleEl.textContent = `🏆 Bảng xếp hạng ${getPuzzleGameTitle()}`;
         }
 
         function updateClockAndAtmosphere() {
@@ -1747,6 +1861,8 @@
 
         // --- CHẾ ĐỘ & BỘ SƯU TẬP ---
         window.showModeSelectModal = function () {
+            updateDynamicHeading();
+            renderDynamicGamesMenu();
             document.getElementById('modeSelectModal').classList.remove('hidden');
         };
 
@@ -1762,12 +1878,15 @@
             const boxSec = document.getElementById('boxModeSection');
             const wheelSec = document.getElementById('wheelModeSection');
             const bbSec = document.getElementById('blockBlastSection');
+            const customGameSec = document.getElementById('customGameSection');
 
             boxSec.classList.add('hidden');
             wheelSec.classList.add('hidden');
             bbSec.classList.add('hidden');
+            customGameSec.classList.add('hidden');
 
             if (!state.mode) {
+                renderDynamicGamesMenu();
                 document.getElementById('modeSelectModal').classList.remove('hidden');
                 return;
             }
@@ -1783,6 +1902,26 @@
                 bbSec.classList.remove('hidden');
                 initBlockBlastIfNeeded();
                 renderBlockBlast();
+            } else if (typeof state.mode === 'string' && state.mode.startsWith('game:')) {
+                const gameId = state.mode.slice(5);
+                const found = discoveredGames.find((g) => g.id === gameId);
+                customGameSec.classList.remove('hidden');
+                const headingEl = document.getElementById('customGameHeading');
+                const iframeEl = document.getElementById('customGameIframe');
+                const hintEl = document.getElementById('customGameHint');
+                if (found) {
+                    if (headingEl) headingEl.textContent = found.title;
+                    if (iframeEl) {
+                        if (iframeEl.dataset.src !== found.url) {
+                            iframeEl.dataset.src = found.url;
+                            iframeEl.src = found.url;
+                        }
+                    }
+                    if (hintEl) hintEl.textContent = `Đang chạy file ${found.path} từ thư mục games/ trên GitHub.`;
+                } else {
+                    if (headingEl) headingEl.textContent = 'Trò chơi mở rộng';
+                    if (hintEl) hintEl.textContent = 'Đang quét thư mục games/ trên GitHub...';
+                }
             }
         }
 
@@ -1952,7 +2091,7 @@
             requestAnimationFrame(animate);
         };
 
-        // --- BLOCK BLAST ---
+        // --- XẾP HÌNH (BLOCK BLAST) ---
         function pickWeightedShape() {
             const totalWeight = BLOCK_SHAPES.reduce((sum, s) => sum + (s.weight || 1), 0);
             let r = Math.random() * totalWeight;
@@ -2301,7 +2440,7 @@
                 state.bbBestScore = state.bbScore;
                 syncLeaderboardScore();
                 if (state.bbBestScore >= 300 && !state.collection.some((w) => w.id === 'bb-300')) {
-                    addWishToCollection('Block Blast', 'Kỷ lục 300+ điểm', 'Tuyệt vời! Bạn đã đạt cột mốc 300 điểm Block Blast — chúc buổi tối của bạn rực rỡ như những vì sao!', 'bb-300');
+                    addWishToCollection(getPuzzleGameTitle(), 'Kỷ lục 300+ điểm', `Tuyệt vời! Bạn đã đạt cột mốc 300 điểm ${getPuzzleGameTitle()} — chúc buổi tối của bạn rực rỡ như những vì sao!`, 'bb-300');
                 }
             }
 
@@ -2357,7 +2496,7 @@
         window.openCollectionModal = function () {
             const list = document.getElementById('collectionList');
             if (!state.collection.length) {
-                list.innerHTML = '<div class="text-center text-sm text-indigo-200/75 py-8">Bạn chưa lưu lời chúc nào. Hãy mở hộp quà, quay vòng quay hoặc chơi Block Blast nhé!</div>';
+                list.innerHTML = `<div class="text-center text-sm text-indigo-200/75 py-8">Bạn chưa lưu lời chúc nào. Hãy mở hộp quà, quay vòng quay hoặc chơi ${escapeHtml(getPuzzleGameTitle())} nhé!</div>`;
             } else {
                 list.innerHTML = state.collection.map((item) => `
                     <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
@@ -2521,7 +2660,7 @@
         applySettingsToUI();
         updateCollectionBadge();
         renderAllModes();
-        scanGithubRepositoryMp3();
+        scanGithubRepositoryAssets();
         initFirebase();
     </script>
 </body>
