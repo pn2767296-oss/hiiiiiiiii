@@ -387,6 +387,10 @@
                 <span>📲</span>
                 <span id="installHomeBtnLabel">Màn hình chính</span>
             </button>
+            <button id="updateAppBtn" type="button" onclick="applyAppUpdateNow()" title="Có bản cập nhật mới từ GitHub" class="hidden px-3 py-2 rounded-full bg-amber-400/25 hover:bg-amber-400/40 border border-amber-300/50 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 animate-pulse transition">
+                <span>⬆️</span>
+                <span>Cập nhật</span>
+            </button>
         </div>
     </header>
 
@@ -642,6 +646,15 @@
                     <input id="settingVolume" type="range" min="0" max="100" value="50" oninput="updateVolumePreview(this.value)" class="w-full accent-amber-400 cursor-pointer">
                 </div>
 
+                <div>
+                    <label for="settingFpsCap" class="block text-xs font-semibold text-indigo-200 mb-1">Giới hạn khung hình (FPS)</label>
+                    <select id="settingFpsCap" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-300">
+                        <option value="0">Không giới hạn (mặc định thiết bị)</option>
+                        <option value="60">60 FPS (mượt &amp; cân bằng)</option>
+                        <option value="30">30 FPS (tiết kiệm pin / máy yếu)</option>
+                    </select>
+                </div>
+
                 <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer">
                     <span class="text-xs font-semibold text-indigo-100">Giảm hiệu ứng chuyển động (tiết kiệm pin/máy)</span>
                     <input id="settingPauseAnim" type="checkbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
@@ -700,7 +713,7 @@
         const STORAGE_KEY = 'evening_wish_app_state_v2';
         const ACCOUNT_SESSION_KEY = 'evening_wish_account_session_v1';
         const LOCAL_ACCOUNTS_KEY = 'evening_wish_local_accounts_v1';
-
+        const MUSIC_PROMPT_SEEN_KEY = 'evening_wish_music_prompt_seen_v1';
         const GIFT_THEMES = [
             { lidFrom: '#fb7185', lidTo: '#e11d48', boxFrom: '#f43f5e', boxTo: '#9f1239', ribbon: '#fde047', ribbonDark: '#facc15' },
             { lidFrom: '#38bdf8', lidTo: '#0284c7', boxFrom: '#0ea5e9', boxTo: '#0369a1', ribbon: '#fef08a', ribbonDark: '#fde047' },
@@ -771,6 +784,7 @@
             userName: 'Người chơi mới',
             heading: '',
             volume: 0.5,
+            fpsCap: 0,
             pauseAnimations: false,
             boxOpenedIndex: null,
             wheelSpun: false,
@@ -798,6 +812,132 @@
         let dragState = null;
         let discoveredGames = [];
         let deferredInstallPrompt = null;
+        let latestRemoteBuildSignature = '';
+        let waitingServiceWorker = null;
+        let wheelAnimRafId = null;
+        let confettiAnimRafId = null;
+
+        // --- ĐIỀU TIẾT KHUNG HÌNH THEO FPS CÀI ĐẶT ---
+        function getTargetFpsCap() {
+            const cap = Number(state.fpsCap || 0);
+            return cap > 0 ? cap : 0;
+        }
+
+        function scheduleFpsFrame(callback, existingRafId = null) {
+            if (existingRafId) cancelAnimationFrame(existingRafId);
+            const cap = getTargetFpsCap();
+            if (!cap) {
+                return requestAnimationFrame(callback);
+            }
+            const minInterval = 1000 / cap;
+            let lastTime = performance.now();
+            let rafId = null;
+
+            const tick = (now) => {
+                if (now - lastTime >= minInterval) {
+                    lastTime = now - ((now - lastTime) % minInterval);
+                    callback(now);
+                } else {
+                    rafId = requestAnimationFrame(tick);
+                }
+            };
+
+            rafId = requestAnimationFrame(tick);
+            return rafId;
+        }
+
+        // --- KIỂM TRA & ÁP DỤNG BẢN CẬP NHẬT TỪ GITHUB ---
+        function computeBuildSignatureFromHtml(htmlText) {
+            const raw = String(htmlText || '');
+            if (!raw) return '';
+            let h1 = 2166136261;
+            let h2 = 0x811c9dc5;
+            for (let i = 0; i < raw.length; i++) {
+                const code = raw.charCodeAt(i);
+                h1 ^= code;
+                h1 = Math.imul(h1, 16777619);
+                h2 = ((h2 << 5) - h2 + code) | 0;
+            }
+            return `${raw.length}_${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+        }
+
+        function setUpdateButtonVisible(visible, signature = '') {
+            if (signature) latestRemoteBuildSignature = signature;
+            const btn = document.getElementById('updateAppBtn');
+            if (btn) {
+                btn.classList.toggle('hidden', !visible);
+            }
+        }
+
+        async function checkRemoteAppUpdate() {
+            const ctx = detectGithubRepoContext();
+            const candidateUrls = [];
+            if (ctx.basePrefix) {
+                candidateUrls.push(`${ctx.basePrefix}/index.html`);
+            }
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                candidateUrls.push(`${window.location.origin}${window.location.pathname || '/'}`);
+            }
+            candidateUrls.push(`https://raw.githubusercontent.com/${ctx.owner}/${ctx.repo}/HEAD/index.html`);
+
+            for (const baseUrl of candidateUrls) {
+                try {
+                    const sep = baseUrl.includes('?') ? '&' : '?';
+                    const res = await fetch(`${baseUrl}${sep}update_check=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const remoteHtml = await res.text();
+                    if (!remoteHtml || remoteHtml.length < 500) continue;
+
+                    const remoteSig = computeBuildSignatureFromHtml(remoteHtml);
+                    const localSig = computeBuildSignatureFromHtml(document.documentElement.outerHTML);
+                    const dismissedSig = sessionStorage.getItem('dismissed_update_sig_v1') || '';
+
+                    if (remoteSig && localSig && remoteSig !== localSig && remoteSig !== dismissedSig) {
+                        setUpdateButtonVisible(true, remoteSig);
+                        return;
+                    }
+                } catch {}
+            }
+        }
+
+        window.applyAppUpdateNow = async function () {
+            const btn = document.getElementById('updateAppBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>⏳</span><span>Đang cập nhật...</span>';
+            }
+
+            try {
+                await syncCurrentStateToServer(false);
+            } catch {}
+
+            try {
+                if (waitingServiceWorker) {
+                    waitingServiceWorker.postMessage({ type: 'SKIP_WAITING' });
+                }
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    for (const reg of regs) {
+                        try { await reg.update(); } catch {}
+                    }
+                }
+            } catch {}
+
+            try {
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
+                }
+            } catch {}
+
+            try {
+                sessionStorage.removeItem('dismissed_update_sig_v1');
+            } catch {}
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', String(Date.now()));
+            window.location.replace(url.toString());
+        };
 
         // --- HỖ TRỢ TẢI / THÊM RA MÀN HÌNH CHÍNH (CHROME & SAFARI) ---
         function generateAppIconDataUrl(size = 192) {
@@ -867,6 +1007,11 @@
                         self.addEventListener('activate', (event) => {
                             event.waitUntil(self.clients.claim());
                         });
+                        self.addEventListener('message', (event) => {
+                            if (event.data && event.data.type === 'SKIP_WAITING') {
+                                self.skipWaiting();
+                            }
+                        });
                         self.addEventListener('fetch', (event) => {
                             if (event.request.method !== 'GET') return;
                             const url = new URL(event.request.url);
@@ -879,7 +1024,22 @@
                     `;
                     const swBlob = new Blob([swCode], { type: 'application/javascript' });
                     const swUrl = URL.createObjectURL(swBlob);
-                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                    navigator.serviceWorker.register(swUrl).then((reg) => {
+                        if (reg.waiting) {
+                            waitingServiceWorker = reg.waiting;
+                            setUpdateButtonVisible(true);
+                        }
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            if (!newWorker) return;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    waitingServiceWorker = newWorker;
+                                    setUpdateButtonVisible(true);
+                                }
+                            });
+                        });
+                    }).catch(() => {});
                 } catch {}
             }
         }
@@ -950,6 +1110,146 @@
             if (modal) modal.classList.add('hidden');
         };
 
+        // --- GIAO DIỆN NỀN SAO, ĐỒNG HỒ THEO BUỔI & TIÊU ĐỀ ĐỘNG ---
+        function createStarfield() {
+            const container = document.getElementById('starfield');
+            if (!container) return;
+            container.innerHTML = '';
+            const count = window.innerWidth < 640 ? 45 : 85;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('span');
+                star.className = 'star';
+                const size = (1.5 + Math.random() * 2.5).toFixed(1);
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.setProperty('--duration', `${(2.4 + Math.random() * 3.6).toFixed(2)}s`);
+                star.style.setProperty('--delay', `${(Math.random() * 4).toFixed(2)}s`);
+                container.appendChild(star);
+            }
+        }
+
+        function getTimeOfDayLabel(hour) {
+            if (hour >= 5 && hour < 11) return 'buổi sáng';
+            if (hour >= 11 && hour < 13) return 'buổi trưa';
+            if (hour >= 13 && hour < 18) return 'buổi chiều';
+            return 'buổi tối';
+        }
+
+        function getActivePlayerName() {
+            if (accountSession && accountSession.displayUsername) {
+                return accountSession.displayUsername.trim();
+            }
+            const name = (state.userName || '').trim();
+            return name || 'bạn';
+        }
+
+        function getPuzzleGameTitle() {
+            return `Xếp hình cùng ${getActivePlayerName()}`;
+        }
+
+        function updateDynamicHeading() {
+            const now = new Date();
+            const sessionLabel = getTimeOfDayLabel(now.getHours());
+            const playerName = getActivePlayerName();
+            const customHeading = (state.heading || '').trim();
+            const finalHeading = customHeading || `Chúc ${playerName} ${sessionLabel} chơi game vui vẻ`;
+
+            const h1 = document.getElementById('mainHeading');
+            if (h1) h1.textContent = finalHeading;
+            document.title = finalHeading;
+
+            const modeTitle = document.getElementById('blockBlastModeTitle');
+            if (modeTitle) modeTitle.textContent = getPuzzleGameTitle();
+        }
+
+        function updateClockAndAtmosphere() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const label = getTimeOfDayLabel(now.getHours());
+
+            const clockEl = document.getElementById('liveClockBadge');
+            if (clockEl) {
+                clockEl.textContent = `${hh}:${mm} • ${label}`;
+            }
+
+            const root = document.documentElement;
+            if (now.getHours() >= 6 && now.getHours() < 17) {
+                root.style.setProperty('--night-top', '#0c192e');
+                root.style.setProperty('--night-mid', '#172d52');
+                root.style.setProperty('--night-bottom', '#27496d');
+            } else {
+                root.style.setProperty('--night-top', '#090d16');
+                root.style.setProperty('--night-mid', '#161b33');
+                root.style.setProperty('--night-bottom', '#2a2448');
+            }
+
+            updateDynamicHeading();
+        }
+
+        // --- ĐIỀU HƯỚNG CÁC CHẾ ĐỘ CHƠI ---
+        window.showModeSelectModal = function () {
+            renderDynamicGamesMenu();
+            const modal = document.getElementById('modeSelectModal');
+            if (modal) modal.classList.remove('hidden');
+        };
+
+        window.chooseMode = function (selectedMode) {
+            state.mode = selectedMode || 'box';
+            saveLocalState();
+            syncCurrentStateToServer(false);
+            const modal = document.getElementById('modeSelectModal');
+            if (modal) modal.classList.add('hidden');
+            renderAllModes();
+        };
+
+        function renderAllModes() {
+            const boxSec = document.getElementById('boxModeSection');
+            const wheelSec = document.getElementById('wheelModeSection');
+            const bbSec = document.getElementById('blockBlastSection');
+            const customSec = document.getElementById('customGameSection');
+
+            boxSec?.classList.add('hidden');
+            wheelSec?.classList.add('hidden');
+            bbSec?.classList.add('hidden');
+            customSec?.classList.add('hidden');
+
+            const activeMode = state.mode || 'box';
+
+            if (activeMode === 'wheel') {
+                wheelSec?.classList.remove('hidden');
+                drawWheel();
+                updateWheelUI();
+            } else if (activeMode === 'blockblast') {
+                bbSec?.classList.remove('hidden');
+                initBlockBlastIfNeeded();
+                renderBlockBlast();
+            } else if (typeof activeMode === 'string' && activeMode.startsWith('game:')) {
+                const gameId = activeMode.slice(5);
+                const gameObj = discoveredGames.find((g) => g.id === gameId);
+                if (gameObj && customSec) {
+                    customSec.classList.remove('hidden');
+                    const headingEl = document.getElementById('customGameHeading');
+                    const iframeEl = document.getElementById('customGameIframe');
+                    const hintEl = document.getElementById('customGameHint');
+                    if (headingEl) headingEl.textContent = gameObj.title;
+                    if (iframeEl && iframeEl.dataset.src !== gameObj.url) {
+                        iframeEl.dataset.src = gameObj.url;
+                        iframeEl.src = gameObj.url;
+                    }
+                    if (hintEl) hintEl.textContent = `Đang tải trò chơi từ ${gameObj.path}`;
+                } else {
+                    boxSec?.classList.remove('hidden');
+                    renderGiftBoxes();
+                }
+            } else {
+                boxSec?.classList.remove('hidden');
+                renderGiftBoxes();
+            }
+        }
+
         function loadLocalState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -959,11 +1259,13 @@
                 const savedHeading = typeof parsed.heading === 'string' && parsed.heading.trim() === 'Chúc bạn buổi tối vui vẻ'
                     ? ''
                     : (parsed.heading || '');
+                const validFps = [0, 30, 60].includes(Number(parsed.fpsCap)) ? Number(parsed.fpsCap) : 0;
                 return {
                     ...base,
                     ...parsed,
                     heading: savedHeading,
                     volume: typeof parsed.volume === 'number' ? Math.min(1, Math.max(0, parsed.volume)) : 0.5,
+                    fpsCap: validFps,
                     bbCombo: Math.max(0, Number(parsed.bbCombo || 0)),
                     bbBatchPlacedCount: Math.max(0, Math.min(3, Number(parsed.bbBatchPlacedCount || 0))),
                     bbBatchClearedAny: Boolean(parsed.bbBatchClearedAny),
@@ -1271,6 +1573,7 @@
                 userName: String(data.userName || fallbackUsername || state.userName || 'Người chơi mới'),
                 heading: String(rawCloudHeading),
                 volume: typeof data.volume === 'number' ? Math.min(1, Math.max(0, data.volume)) : state.volume,
+                fpsCap: [0, 30, 60].includes(Number(data.fpsCap)) ? Number(data.fpsCap) : (state.fpsCap || 0),
                 pauseAnimations: Boolean(data.pauseAnimations),
                 boxOpenedIndex: typeof data.boxOpenedIndex === 'number' ? data.boxOpenedIndex : null,
                 wheelSpun: Boolean(data.wheelSpun),
@@ -1298,6 +1601,7 @@
                 userName: state.userName || 'Người chơi mới',
                 heading: state.heading || '',
                 volume: state.volume,
+                fpsCap: Number(state.fpsCap || 0),
                 pauseAnimations: state.pauseAnimations,
                 boxOpenedIndex: state.boxOpenedIndex,
                 wheelSpun: state.wheelSpun,
@@ -1940,158 +2244,33 @@
         };
 
         window.dismissMusicPrompt = function (enableMusic) {
+            try {
+                localStorage.setItem(MUSIC_PROMPT_SEEN_KEY, '1');
+            } catch {}
             const modal = document.getElementById('musicPromptModal');
             modal.classList.add('opacity-0');
-            setTimeout(() => modal.classList.add('hidden'), 260);
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                window.showModeSelectModal();
+            }, 260);
             if (enableMusic) {
                 window.toggleMusic();
             }
         };
 
-        // --- SAO, THỜI GIAN & TIÊU ĐỀ ĐỘNG THEO TÊN ĐĂNG NHẬP + BUỔI ---
-        function createStarfield() {
-            const container = document.getElementById('starfield');
-            if (!container) return;
-            const frag = document.createDocumentFragment();
-            const count = window.innerWidth < 640 ? 48 : 85;
-            for (let i = 0; i < count; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                const size = (Math.random() * 2.2 + 1).toFixed(1);
-                star.style.width = `${size}px`;
-                star.style.height = `${size}px`;
-                star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
-                star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
-                star.style.setProperty('--duration', `${(Math.random() * 3.5 + 2).toFixed(1)}s`);
-                star.style.setProperty('--delay', `${(Math.random() * 3).toFixed(1)}s`);
-                frag.appendChild(star);
-            }
-            container.appendChild(frag);
-        }
+        function initMusicPromptVisibility() {
+            const modal = document.getElementById('musicPromptModal');
+            if (!modal) return;
+            let seenBefore = false;
+            try {
+                seenBefore = localStorage.getItem(MUSIC_PROMPT_SEEN_KEY) === '1';
+            } catch {}
 
-        function getCurrentSessionInfo() {
-            const now = new Date();
-            const hour = now.getHours();
-            if (hour >= 5 && hour < 12) {
-                return { label: 'Buổi sáng', lower: 'buổi sáng', top: '#0f2042', mid: '#1e3a6e', bottom: '#3b5998' };
-            }
-            if (hour >= 12 && hour < 18) {
-                return { label: 'Buổi chiều', lower: 'buổi chiều', top: '#141e38', mid: '#2c2954', bottom: '#56376b' };
-            }
-            return { label: 'Buổi tối', lower: 'buổi tối', top: '#090d16', mid: '#161b33', bottom: '#2a2448' };
-        }
-
-        function getActivePlayerLabel() {
-            const loginName = (accountSession?.displayUsername || '').trim();
-            if (loginName) return loginName;
-            const rawUserName = (state.userName || '').trim();
-            if (rawUserName && rawUserName !== 'Người chơi mới') return rawUserName;
-            return 'bạn';
-        }
-
-        function getPuzzleGameTitle() {
-            return `Xếp hình cùng ${getActivePlayerLabel()}`;
-        }
-
-        function buildDynamicGreetingTitle() {
-            const customHeading = (state.heading || '').trim();
-            if (customHeading) return customHeading;
-
-            const session = getCurrentSessionInfo();
-            const playerLabel = getActivePlayerLabel();
-            return `Chúc ${playerLabel} ${session.lower} chơi game vui vẻ`;
-        }
-
-        function updateDynamicHeading() {
-            const headingEl = document.getElementById('mainHeading');
-            const titleText = buildDynamicGreetingTitle();
-            if (headingEl) headingEl.textContent = titleText;
-            document.title = titleText;
-
-            const modeTitleEl = document.getElementById('blockBlastModeTitle');
-            if (modeTitleEl) modeTitleEl.textContent = getPuzzleGameTitle();
-            const lbTitleEl = document.getElementById('leaderboardModalTitle');
-            if (lbTitleEl) lbTitleEl.textContent = `🏆 Bảng xếp hạng ${getPuzzleGameTitle()}`;
-        }
-
-        function updateClockAndAtmosphere() {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const session = getCurrentSessionInfo();
-
-            document.documentElement.style.setProperty('--night-top', session.top);
-            document.documentElement.style.setProperty('--night-mid', session.mid);
-            document.documentElement.style.setProperty('--night-bottom', session.bottom);
-
-            const badge = document.getElementById('liveClockBadge');
-            if (badge) badge.textContent = `🕒 ${hh}:${mm} • ${session.label}`;
-            updateDynamicHeading();
-        }
-
-        // --- CHẾ ĐỘ & BỘ SƯU TẬP ---
-        window.showModeSelectModal = function () {
-            updateDynamicHeading();
-            renderDynamicGamesMenu();
-            document.getElementById('modeSelectModal').classList.remove('hidden');
-        };
-
-        window.chooseMode = function (mode) {
-            state.mode = mode;
-            saveLocalState();
-            syncCurrentStateToServer(false);
-            document.getElementById('modeSelectModal').classList.add('hidden');
-            renderAllModes();
-        };
-
-        function renderAllModes() {
-            const boxSec = document.getElementById('boxModeSection');
-            const wheelSec = document.getElementById('wheelModeSection');
-            const bbSec = document.getElementById('blockBlastSection');
-            const customGameSec = document.getElementById('customGameSection');
-
-            boxSec.classList.add('hidden');
-            wheelSec.classList.add('hidden');
-            bbSec.classList.add('hidden');
-            customGameSec.classList.add('hidden');
-
-            if (!state.mode) {
-                renderDynamicGamesMenu();
-                document.getElementById('modeSelectModal').classList.remove('hidden');
-                return;
-            }
-
-            if (state.mode === 'box') {
-                boxSec.classList.remove('hidden');
-                renderGiftBoxes();
-            } else if (state.mode === 'wheel') {
-                wheelSec.classList.remove('hidden');
-                drawWheel();
-                updateWheelUI();
-            } else if (state.mode === 'blockblast') {
-                bbSec.classList.remove('hidden');
-                initBlockBlastIfNeeded();
-                renderBlockBlast();
-            } else if (typeof state.mode === 'string' && state.mode.startsWith('game:')) {
-                const gameId = state.mode.slice(5);
-                const found = discoveredGames.find((g) => g.id === gameId);
-                customGameSec.classList.remove('hidden');
-                const headingEl = document.getElementById('customGameHeading');
-                const iframeEl = document.getElementById('customGameIframe');
-                const hintEl = document.getElementById('customGameHint');
-                if (found) {
-                    if (headingEl) headingEl.textContent = found.title;
-                    if (iframeEl) {
-                        if (iframeEl.dataset.src !== found.url) {
-                            iframeEl.dataset.src = found.url;
-                            iframeEl.src = found.url;
-                        }
-                    }
-                    if (hintEl) hintEl.textContent = `Đang chạy file ${found.path} từ thư mục games/ trên GitHub.`;
-                } else {
-                    if (headingEl) headingEl.textContent = 'Trò chơi mở rộng';
-                    if (hintEl) hintEl.textContent = 'Đang quét thư mục games/ trên GitHub...';
-                }
+            if (seenBefore) {
+                modal.classList.add('hidden');
+                window.showModeSelectModal();
+            } else {
+                modal.classList.remove('hidden', 'opacity-0');
             }
         }
 
@@ -2244,8 +2423,9 @@
                 wheelAngle = startAngle + totalDelta * easeOut;
                 drawWheel();
                 if (t < 1) {
-                    requestAnimationFrame(animate);
+                    wheelAnimRafId = scheduleFpsFrame(animate);
                 } else {
+                    wheelAnimRafId = null;
                     isSpinningWheel = false;
                     const wishText = WHEEL_WISHES[chosenIdx];
                     state.wheelSpun = true;
@@ -2258,7 +2438,7 @@
                     showWishModal('🎡 Kết quả vòng quay', `Ô may mắn #${chosenIdx + 1}`, wishText);
                 }
             }
-            requestAnimationFrame(animate);
+            wheelAnimRafId = scheduleFpsFrame(animate);
         };
 
         // --- XẾP HÌNH (BLOCK BLAST) ---
@@ -2702,6 +2882,8 @@
             const volPct = Math.round((state.volume ?? 0.5) * 100);
             document.getElementById('settingVolume').value = volPct;
             document.getElementById('settingVolumeLabel').textContent = `${volPct}%`;
+            const fpsSelect = document.getElementById('settingFpsCap');
+            if (fpsSelect) fpsSelect.value = String(Number(state.fpsCap || 0));
             document.getElementById('settingPauseAnim').checked = Boolean(state.pauseAnimations);
             setAuthFeedback('');
             updateAccountUI();
@@ -2722,11 +2904,14 @@
             const nameVal = document.getElementById('settingUserName').value.trim();
             const headingVal = document.getElementById('settingHeading').value.trim();
             const volVal = Number(document.getElementById('settingVolume').value) / 100;
+            const fpsSelect = document.getElementById('settingFpsCap');
+            const fpsVal = fpsSelect ? Number(fpsSelect.value) : 0;
             const pauseVal = document.getElementById('settingPauseAnim').checked;
 
             state.userName = nameVal || 'Người chơi mới';
             state.heading = headingVal;
             state.volume = Math.min(1, Math.max(0, volVal));
+            state.fpsCap = [0, 30, 60].includes(fpsVal) ? fpsVal : 0;
             state.pauseAnimations = pauseVal;
 
             saveLocalState();
@@ -2790,10 +2975,13 @@
                         ctx.restore();
                     }
                 }
-                if (alive) requestAnimationFrame(step);
-                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (alive) confettiAnimRafId = scheduleFpsFrame(step);
+                else {
+                    confettiAnimRafId = null;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
             }
-            requestAnimationFrame(step);
+            confettiAnimRafId = scheduleFpsFrame(step);
         }
 
         function escapeHtml(str) {
@@ -2832,8 +3020,14 @@
         applySettingsToUI();
         updateCollectionBadge();
         renderAllModes();
+        initMusicPromptVisibility();
         scanGithubRepositoryAssets();
         initFirebase();
+        checkRemoteAppUpdate();
+        setInterval(checkRemoteAppUpdate, 120000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) checkRemoteAppUpdate();
+        });
     </script>
 </body>
 </html>
