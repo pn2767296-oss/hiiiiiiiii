@@ -433,21 +433,149 @@
         </section>
 
         <section id="blockBlastSection" class="hidden max-w-md mx-auto">
-            <div class="glass-panel rounded-3xl p-4 sm:p-5">
+            <!-- Sảnh 2 chế độ bên trong trò Xếp hình -->
+            <div id="bbLobbyPanel" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-amber-200/80 font-bold">Chế độ Xếp hình</div>
+                        <h2 id="bbLobbyHeading" class="text-lg sm:text-xl font-extrabold text-white">Chọn cách chơi</h2>
+                    </div>
+                    <button type="button" onclick="showModeSelectModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
+                        Đổi chế độ ⇄
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3">
+                    <button type="button" onclick="enterBlockBlastSoloMode()" class="w-full p-4 rounded-2xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 border border-emerald-300/35 text-left flex items-center justify-between gap-3 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🏆</span>
+                            <div>
+                                <div class="font-extrabold text-sm sm:text-base text-emerald-200">Đua top BXH</div>
+                                <div class="text-xs text-indigo-100/80">Xếp khối phá kỷ lục cá nhân &amp; tranh hạng trên BXH chung.</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-emerald-400/20 text-emerald-200 shrink-0">Chơi →</span>
+                    </button>
+
+                    <div class="p-4 rounded-2xl bg-slate-950/60 border border-amber-300/30 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">⚔️</span>
+                            <div>
+                                <div class="font-extrabold text-sm sm:text-base text-amber-200">Tạo phòng / Vào phòng đấu</div>
+                                <div class="text-xs text-indigo-100/80">Chủ phòng chỉnh thời gian &amp; số người, bấm Bắt đầu — hết giờ ai cao điểm nhất thắng!</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <div>
+                                <label for="bbRoomDurationSelect" class="block text-[11px] font-semibold text-indigo-200 mb-1">Thời gian trận</label>
+                                <select id="bbRoomDurationSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
+                                    <option value="60">1 phút (60s)</option>
+                                    <option value="120" selected>2 phút (120s)</option>
+                                    <option value="180">3 phút (180s)</option>
+                                    <option value="300">5 phút (300s)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="bbRoomMaxPlayersSelect" class="block text-[11px] font-semibold text-indigo-200 mb-1">Số người tối đa</label>
+                                <select id="bbRoomMaxPlayersSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
+                                    <option value="2" selected>2 người</option>
+                                    <option value="3">3 người</option>
+                                    <option value="4">4 người</option>
+                                    <option value="6">6 người</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="createBlockBlastRoom()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+                            ➕ Tạo phòng mới &amp; lấy mã phòng
+                        </button>
+
+                        <div class="pt-2 border-t border-white/10 flex gap-2">
+                            <input id="bbJoinRoomCodeInput" type="text" maxlength="8" placeholder="Nhập mã phòng (VD: AB12CD)" oninput="this.value = this.value.toUpperCase()" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-xs font-bold tracking-wider uppercase text-white placeholder-indigo-200/45 focus:outline-none focus:border-amber-300">
+                            <button type="button" onclick="joinBlockBlastRoom()" class="px-3.5 py-2 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-300/40 text-indigo-100 text-xs font-bold shrink-0 transition">
+                                Vào phòng
+                            </button>
+                        </div>
+                        <div id="bbRoomLobbyFeedback" class="text-[11px] min-h-[16px] text-amber-200"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khu vực chơi Đua top BXH hoặc Đấu phòng -->
+            <div id="bbGamePlayPanel" class="hidden glass-panel rounded-3xl p-4 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <button type="button" onclick="backToBlockBlastLobby()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
+                        ← Chế độ
+                    </button>
+                    <div id="bbPlayModeTag" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 truncate">
+                        🏆 Đua top BXH
+                    </div>
+                    <div id="bbRoomTimerBadge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-500/25 border border-rose-300/40 text-rose-200">
+                        ⏱️ 02:00
+                    </div>
+                </div>
+
+                <!-- Bảng điều khiển phòng đấu -->
+                <div id="bbRoomControlBox" class="hidden mb-3 p-3 rounded-2xl bg-slate-950/70 border border-amber-300/25 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] text-indigo-200/80">Mã phòng:</span>
+                            <span id="bbRoomCodeDisplay" class="px-2.5 py-0.5 rounded-lg bg-amber-300/20 border border-amber-300/40 text-amber-200 font-extrabold text-xs tracking-widest">------</span>
+                            <button type="button" onclick="copyCurrentRoomCode()" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition">
+                                Copy
+                            </button>
+                        </div>
+                        <button type="button" onclick="leaveBlockBlastRoom()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/30 text-rose-200 text-[11px] font-bold transition">
+                            Rời phòng
+                        </button>
+                    </div>
+
+                    <div id="bbHostSettingsRow" class="hidden grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+                        <div>
+                            <label for="bbLiveRoomDuration" class="block text-[10px] text-indigo-200/75 mb-0.5">Chỉnh thời gian (giây)</label>
+                            <select id="bbLiveRoomDuration" onchange="updateRoomHostSettings()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white">
+                                <option value="60">60 giây (1p)</option>
+                                <option value="120">120 giây (2p)</option>
+                                <option value="180">180 giây (3p)</option>
+                                <option value="300">300 giây (5p)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="bbLiveRoomMaxPlayers" class="block text-[10px] text-indigo-200/75 mb-0.5">Chỉnh số người tối đa</label>
+                            <select id="bbLiveRoomMaxPlayers" onchange="updateRoomHostSettings()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white">
+                                <option value="2">2 người</option>
+                                <option value="3">3 người</option>
+                                <option value="4">4 người</option>
+                                <option value="6">6 người</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <div id="bbRoomStatusText" class="text-[11px] text-amber-200 font-semibold">Đang chờ chủ phòng bắt đầu...</div>
+                        <button id="bbHostStartBtn" type="button" onclick="startBlockBlastRoomMatch()" class="hidden px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold text-xs shadow transition">
+                            ▶ Bắt đầu trận
+                        </button>
+                    </div>
+
+                    <div id="bbRoomPlayersList" class="grid grid-cols-2 gap-1.5 pt-1"></div>
+                </div>
+
                 <div class="flex items-center justify-between mb-3">
                     <div>
                         <div class="text-[11px] uppercase tracking-wider text-indigo-200/80">Điểm hiện tại</div>
                         <div id="bbScore" class="text-2xl font-extrabold text-amber-300">0</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-[11px] uppercase tracking-wider text-indigo-200/80">Kỷ lục</div>
+                        <div id="bbSecondaryStatLabel" class="text-[11px] uppercase tracking-wider text-indigo-200/80">Kỷ lục</div>
                         <div id="bbBestScore" class="text-lg font-bold text-emerald-300">0</div>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <button onclick="openLeaderboardModal()" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/35 text-amber-200 text-xs font-bold transition">
+                        <button id="bbSoloLeaderboardBtn" onclick="openLeaderboardModal()" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/35 text-amber-200 text-xs font-bold transition">
                             🏆 BXH
                         </button>
-                        <button onclick="resetBlockBlast()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
+                        <button id="bbResetBoardBtn" onclick="resetBlockBlast()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
                             Ván mới
                         </button>
                     </div>
@@ -816,6 +944,14 @@
         let waitingServiceWorker = null;
         let wheelAnimRafId = null;
         let confettiAnimRafId = null;
+
+        // --- TRẠNG THÁI CHẾ ĐỘ TRONG XẾP HÌNH (ĐUA TOP BXH / ĐẤU PHÒNG) ---
+        let bbSubMode = 'lobby'; // 'lobby' | 'solo' | 'room'
+        let activeRoomCode = '';
+        let activeRoomData = null;
+        let roomPollTimer = null;
+        let roomCountdownTimer = null;
+        let roomFinishedShownForEndTime = 0;
 
         // --- ĐIỀU TIẾT KHUNG HÌNH THEO FPS CÀI ĐẶT ---
         function getTargetFpsCap() {
@@ -1225,7 +1361,7 @@
             } else if (activeMode === 'blockblast') {
                 bbSec?.classList.remove('hidden');
                 initBlockBlastIfNeeded();
-                renderBlockBlast();
+                renderBlockBlastSubViews();
             } else if (typeof activeMode === 'string' && activeMode.startsWith('game:')) {
                 const gameId = activeMode.slice(5);
                 const gameObj = discoveredGames.find((g) => g.id === gameId);
@@ -2477,6 +2613,527 @@
             refillTrayIfEmpty();
         }
 
+        function renderBlockBlastSubViews() {
+            const lobbyPanel = document.getElementById('bbLobbyPanel');
+            const playPanel = document.getElementById('bbGamePlayPanel');
+            const roomBox = document.getElementById('bbRoomControlBox');
+            const timerBadge = document.getElementById('bbRoomTimerBadge');
+            const modeTag = document.getElementById('bbPlayModeTag');
+            const secLabel = document.getElementById('bbSecondaryStatLabel');
+            const soloLbBtn = document.getElementById('bbSoloLeaderboardBtn');
+
+            if (bbSubMode === 'lobby') {
+                lobbyPanel?.classList.remove('hidden');
+                playPanel?.classList.add('hidden');
+                stopRoomLoops();
+                return;
+            }
+
+            lobbyPanel?.classList.add('hidden');
+            playPanel?.classList.remove('hidden');
+
+            if (bbSubMode === 'room' && activeRoomData) {
+                roomBox?.classList.remove('hidden');
+                timerBadge?.classList.remove('hidden');
+                soloLbBtn?.classList.add('hidden');
+                if (modeTag) {
+                    modeTag.textContent = `⚔️ Đấu phòng #${activeRoomData.code || activeRoomCode}`;
+                    modeTag.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 truncate';
+                }
+                if (secLabel) secLabel.textContent = 'Mục tiêu';
+                const targetEl = document.getElementById('bbBestScore');
+                if (targetEl) targetEl.textContent = `${activeRoomData.maxPlayers || 2} người`;
+                renderRoomControlUI();
+                updateRoomCountdownUI();
+            } else {
+                roomBox?.classList.add('hidden');
+                timerBadge?.classList.add('hidden');
+                soloLbBtn?.classList.remove('hidden');
+                if (modeTag) {
+                    modeTag.textContent = '🏆 Đua top BXH';
+                    modeTag.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 truncate';
+                }
+                if (secLabel) secLabel.textContent = 'Kỷ lục';
+            }
+
+            renderBlockBlast();
+        }
+
+        window.enterBlockBlastSoloMode = function () {
+            bbSubMode = 'solo';
+            stopRoomLoops();
+            renderBlockBlastSubViews();
+        };
+
+        window.backToBlockBlastLobby = function () {
+            if (bbSubMode === 'room' && activeRoomCode) {
+                window.leaveBlockBlastRoom();
+                return;
+            }
+            bbSubMode = 'lobby';
+            renderBlockBlastSubViews();
+        };
+
+        function setRoomLobbyFeedback(msg, isError = false) {
+            const el = document.getElementById('bbRoomLobbyFeedback');
+            if (!el) return;
+            el.textContent = msg || '';
+            el.className = `text-[11px] min-h-[16px] ${isError ? 'text-rose-300' : 'text-amber-200'}`;
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let out = '';
+            for (let i = 0; i < 6; i++) {
+                out += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return out;
+        }
+
+        function getRoomDocSegments(code) {
+            return ['artifacts', APP_ID, 'public', 'data', 'blockBlastRooms', String(code || '').toUpperCase()];
+        }
+
+        async function readRoomDoc(code) {
+            const norm = String(code || '').trim().toUpperCase();
+            if (!norm) return null;
+            const segs = getRoomDocSegments(norm);
+            try {
+                const restData = await restGetDoc(segs);
+                if (restData && restData.code) return restData;
+            } catch {}
+            if (db) {
+                try {
+                    const snap = await getDoc(doc(db, segs[0], segs[1], segs[2], segs[3], segs[4], segs[5]));
+                    if (snap.exists()) return snap.data();
+                } catch {}
+            }
+            return null;
+        }
+
+        async function writeRoomDoc(code, payload) {
+            const norm = String(code || '').trim().toUpperCase();
+            if (!norm) return false;
+            const segs = getRoomDocSegments(norm);
+            let ok = false;
+            try {
+                await restSetDoc(segs, payload);
+                ok = true;
+            } catch {}
+            if (db) {
+                try {
+                    await setDoc(doc(db, segs[0], segs[1], segs[2], segs[3], segs[4], segs[5]), payload, { merge: false });
+                    ok = true;
+                } catch {}
+            }
+            return ok;
+        }
+
+        function normalizeRoomPlayers(players) {
+            if (!Array.isArray(players)) return [];
+            return players.map((p) => ({
+                uid: String(p.uid || ''),
+                name: String(p.name || 'Người chơi'),
+                score: Math.max(0, Number(p.score || 0)),
+                isHost: Boolean(p.isHost),
+                updatedAt: Number(p.updatedAt || 0)
+            }));
+        }
+
+        window.createBlockBlastRoom = async function () {
+            const durationSec = Math.max(30, Number(document.getElementById('bbRoomDurationSelect')?.value || 120));
+            const maxPlayers = Math.max(2, Math.min(8, Number(document.getElementById('bbRoomMaxPlayersSelect')?.value || 2)));
+            const myUid = getActiveUserId();
+            const myName = (state.userName || 'Chủ phòng').trim() || 'Chủ phòng';
+
+            setRoomLobbyFeedback('Đang tạo phòng đấu...');
+            const code = generateRoomCode();
+            const roomPayload = {
+                code,
+                hostUid: myUid,
+                durationSec,
+                maxPlayers,
+                status: 'waiting', // 'waiting' | 'playing' | 'finished'
+                startedAt: 0,
+                endsAt: 0,
+                players: [{
+                    uid: myUid,
+                    name: myName,
+                    score: 0,
+                    isHost: true,
+                    updatedAt: Date.now()
+                }],
+                updatedAt: Date.now()
+            };
+
+            const saved = await writeRoomDoc(code, roomPayload);
+            if (!saved) {
+                setRoomLobbyFeedback('Không tạo được phòng trên máy chủ. Hãy kiểm tra kết nối & Firestore Rules.', true);
+                return;
+            }
+
+            // Reset điểm trận cho phòng mới
+            state.bbScore = 0;
+            state.bbCombo = 0;
+            state.bbBatchPlacedCount = 0;
+            state.bbBatchClearedAny = false;
+            state.bbBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+            state.bbTray = [pickWeightedShape(), pickWeightedShape(), pickWeightedShape()];
+            saveLocalState();
+
+            activeRoomCode = code;
+            activeRoomData = roomPayload;
+            roomFinishedShownForEndTime = 0;
+            bbSubMode = 'room';
+            setRoomLobbyFeedback('');
+            startRoomLoops();
+            renderBlockBlastSubViews();
+        };
+
+        window.joinBlockBlastRoom = async function () {
+            const input = document.getElementById('bbJoinRoomCodeInput');
+            const code = String(input?.value || '').trim().toUpperCase();
+            if (!code || code.length < 4) {
+                setRoomLobbyFeedback('Vui lòng nhập mã phòng hợp lệ.', true);
+                return;
+            }
+
+            setRoomLobbyFeedback('Đang kiểm tra phòng...');
+            const room = await readRoomDoc(code);
+            if (!room || !room.code) {
+                setRoomLobbyFeedback('Không tìm thấy phòng với mã này.', true);
+                return;
+            }
+
+            const myUid = getActiveUserId();
+            const myName = (state.userName || 'Người chơi').trim() || 'Người chơi';
+            const players = normalizeRoomPlayers(room.players);
+            const maxPlayers = Number(room.maxPlayers || 2);
+            const existingIdx = players.findIndex((p) => p.uid === myUid);
+
+            if (existingIdx === -1 && players.length >= maxPlayers) {
+                setRoomLobbyFeedback(`Phòng đã đủ ${maxPlayers}/${maxPlayers} người chơi.`, true);
+                return;
+            }
+
+            if (existingIdx >= 0) {
+                players[existingIdx].name = myName;
+                players[existingIdx].updatedAt = Date.now();
+            } else {
+                players.push({
+                    uid: myUid,
+                    name: myName,
+                    score: 0,
+                    isHost: players.length === 0,
+                    updatedAt: Date.now()
+                });
+            }
+
+            const updatedRoom = {
+                ...room,
+                players,
+                updatedAt: Date.now()
+            };
+            await writeRoomDoc(code, updatedRoom);
+
+            state.bbScore = 0;
+            state.bbCombo = 0;
+            state.bbBatchPlacedCount = 0;
+            state.bbBatchClearedAny = false;
+            state.bbBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+            state.bbTray = [pickWeightedShape(), pickWeightedShape(), pickWeightedShape()];
+            saveLocalState();
+
+            activeRoomCode = code;
+            activeRoomData = updatedRoom;
+            roomFinishedShownForEndTime = 0;
+            bbSubMode = 'room';
+            setRoomLobbyFeedback('');
+            startRoomLoops();
+            renderBlockBlastSubViews();
+        };
+
+        window.leaveBlockBlastRoom = async function () {
+            const code = activeRoomCode;
+            const myUid = getActiveUserId();
+            stopRoomLoops();
+            activeRoomCode = '';
+            activeRoomData = null;
+            bbSubMode = 'lobby';
+
+            if (code) {
+                try {
+                    const latest = await readRoomDoc(code);
+                    if (latest) {
+                        const remaining = normalizeRoomPlayers(latest.players).filter((p) => p.uid !== myUid);
+                        if (remaining.length > 0 && !remaining.some((p) => p.isHost)) {
+                            remaining[0].isHost = true;
+                        }
+                        await writeRoomDoc(code, {
+                            ...latest,
+                            hostUid: remaining.find((p) => p.isHost)?.uid || '',
+                            players: remaining,
+                            updatedAt: Date.now()
+                        });
+                    }
+                } catch {}
+            }
+            renderBlockBlastSubViews();
+        };
+
+        window.copyCurrentRoomCode = function () {
+            if (!activeRoomCode) return;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = activeRoomCode;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showComboToast('📋 Đã sao chép mã phòng', activeRoomCode);
+            } catch {}
+        };
+
+        function isCurrentUserRoomHost() {
+            if (!activeRoomData) return false;
+            const myUid = getActiveUserId();
+            if (activeRoomData.hostUid && activeRoomData.hostUid === myUid) return true;
+            const me = normalizeRoomPlayers(activeRoomData.players).find((p) => p.uid === myUid);
+            return Boolean(me?.isHost);
+        }
+
+        window.updateRoomHostSettings = async function () {
+            if (!activeRoomCode || !activeRoomData || !isCurrentUserRoomHost()) return;
+            if (activeRoomData.status === 'playing') return;
+            const durVal = Number(document.getElementById('bbLiveRoomDuration')?.value || activeRoomData.durationSec || 120);
+            const maxVal = Number(document.getElementById('bbLiveRoomMaxPlayers')?.value || activeRoomData.maxPlayers || 2);
+            const players = normalizeRoomPlayers(activeRoomData.players).slice(0, maxVal);
+            const nextRoom = {
+                ...activeRoomData,
+                durationSec: durVal,
+                maxPlayers: maxVal,
+                players,
+                updatedAt: Date.now()
+            };
+            activeRoomData = nextRoom;
+            renderRoomControlUI();
+            await writeRoomDoc(activeRoomCode, nextRoom);
+        };
+
+        window.startBlockBlastRoomMatch = async function () {
+            if (!activeRoomCode || !activeRoomData || !isCurrentUserRoomHost()) return;
+            const latest = (await readRoomDoc(activeRoomCode)) || activeRoomData;
+            const durSec = Number(latest.durationSec || 120);
+            const now = Date.now();
+            const resetPlayers = normalizeRoomPlayers(latest.players).map((p) => ({
+                ...p,
+                score: 0,
+                updatedAt: now
+            }));
+
+            state.bbScore = 0;
+            state.bbCombo = 0;
+            state.bbBatchPlacedCount = 0;
+            state.bbBatchClearedAny = false;
+            state.bbBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+            state.bbTray = [pickWeightedShape(), pickWeightedShape(), pickWeightedShape()];
+            saveLocalState();
+
+            roomFinishedShownForEndTime = 0;
+            const startedRoom = {
+                ...latest,
+                status: 'playing',
+                startedAt: now,
+                endsAt: now + durSec * 1000,
+                players: resetPlayers,
+                updatedAt: now
+            };
+            activeRoomData = startedRoom;
+            await writeRoomDoc(activeRoomCode, startedRoom);
+            renderRoomControlUI();
+            updateRoomCountdownUI();
+            renderBlockBlast();
+            showComboToast('⚔️ TRẬN ĐẤU BẮT ĐẦU!', `${durSec} giây tính điểm`);
+        };
+
+        async function syncRoomPlayerScore(newScore) {
+            if (bbSubMode !== 'room' || !activeRoomCode || !activeRoomData) return;
+            const myUid = getActiveUserId();
+            const myName = (state.userName || 'Người chơi').trim() || 'Người chơi';
+            try {
+                const latest = (await readRoomDoc(activeRoomCode)) || activeRoomData;
+                const players = normalizeRoomPlayers(latest.players);
+                const idx = players.findIndex((p) => p.uid === myUid);
+                if (idx >= 0) {
+                    players[idx].score = Number(newScore || 0);
+                    players[idx].name = myName;
+                    players[idx].updatedAt = Date.now();
+                } else {
+                    players.push({
+                        uid: myUid,
+                        name: myName,
+                        score: Number(newScore || 0),
+                        isHost: false,
+                        updatedAt: Date.now()
+                    });
+                }
+                const updated = { ...latest, players, updatedAt: Date.now() };
+                activeRoomData = updated;
+                await writeRoomDoc(activeRoomCode, updated);
+                renderRoomControlUI();
+            } catch {}
+        }
+
+        function renderRoomControlUI() {
+            if (!activeRoomData) return;
+            const codeEl = document.getElementById('bbRoomCodeDisplay');
+            const hostRow = document.getElementById('bbHostSettingsRow');
+            const startBtn = document.getElementById('bbHostStartBtn');
+            const statusEl = document.getElementById('bbRoomStatusText');
+            const playersEl = document.getElementById('bbRoomPlayersList');
+            const durSelect = document.getElementById('bbLiveRoomDuration');
+            const maxSelect = document.getElementById('bbLiveRoomMaxPlayers');
+
+            if (codeEl) codeEl.textContent = activeRoomData.code || activeRoomCode;
+            const isHost = isCurrentUserRoomHost();
+            const isWaitingOrFinished = activeRoomData.status !== 'playing';
+
+            if (hostRow) {
+                hostRow.classList.toggle('hidden', !(isHost && isWaitingOrFinished));
+            }
+            if (durSelect) durSelect.value = String(Number(activeRoomData.durationSec || 120));
+            if (maxSelect) maxSelect.value = String(Number(activeRoomData.maxPlayers || 2));
+
+            if (startBtn) {
+                const canStart = isHost && activeRoomData.status !== 'playing';
+                startBtn.classList.toggle('hidden', !canStart);
+                startBtn.textContent = activeRoomData.status === 'finished' ? '↻ Bắt đầu ván mới' : '▶ Bắt đầu trận';
+            }
+
+            const players = normalizeRoomPlayers(activeRoomData.players);
+            const maxP = Number(activeRoomData.maxPlayers || 2);
+            if (statusEl) {
+                if (activeRoomData.status === 'waiting') {
+                    statusEl.textContent = isHost
+                        ? `Chờ người chơi (${players.length}/${maxP}) — Bấm Bắt đầu khi sẵn sàng`
+                        : `Đang chờ chủ phòng bắt đầu (${players.length}/${maxP} người)...`;
+                } else if (activeRoomData.status === 'playing') {
+                    statusEl.textContent = `🔥 Đang thi đấu (${players.length}/${maxP} người) — Ai nhiều điểm nhất khi hết giờ thắng!`;
+                } else {
+                    statusEl.textContent = '🏁 Đã hết giờ thi đấu!';
+                }
+            }
+
+            if (playersEl) {
+                const sorted = [...players].sort((a, b) => b.score - a.score);
+                playersEl.innerHTML = sorted.map((p, idx) => `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+                        <span class="truncate font-semibold ${p.uid === getActiveUserId() ? 'text-amber-200' : 'text-white'}">
+                            ${idx === 0 && activeRoomData.status === 'finished' ? '👑 ' : ''}${escapeHtml(p.name)}${p.isHost ? ' (Chủ)' : ''}
+                        </span>
+                        <span class="font-extrabold text-emerald-300 ml-1.5">${p.score}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateRoomCountdownUI() {
+            const badge = document.getElementById('bbRoomTimerBadge');
+            if (!badge || bbSubMode !== 'room' || !activeRoomData) return;
+
+            if (activeRoomData.status === 'playing' && activeRoomData.endsAt) {
+                const remMs = Math.max(0, Number(activeRoomData.endsAt) - Date.now());
+                const remSec = Math.ceil(remMs / 1000);
+                const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
+                const ss = String(remSec % 60).padStart(2, '0');
+                badge.textContent = `⏱️ ${mm}:${ss}`;
+
+                if (remMs <= 0 && roomFinishedShownForEndTime !== Number(activeRoomData.endsAt)) {
+                    roomFinishedShownForEndTime = Number(activeRoomData.endsAt);
+                    finishBlockBlastRoomMatch();
+                }
+            } else if (activeRoomData.status === 'finished') {
+                badge.textContent = '⏱️ 00:00';
+            } else {
+                const dur = Number(activeRoomData.durationSec || 120);
+                const mm = String(Math.floor(dur / 60)).padStart(2, '0');
+                const ss = String(dur % 60).padStart(2, '0');
+                badge.textContent = `⏱️ ${mm}:${ss}`;
+            }
+        }
+
+        async function finishBlockBlastRoomMatch() {
+            if (!activeRoomData) return;
+            await syncRoomPlayerScore(state.bbScore);
+            const latest = (await readRoomDoc(activeRoomCode)) || activeRoomData;
+            const finishedRoom = { ...latest, status: 'finished', updatedAt: Date.now() };
+            activeRoomData = finishedRoom;
+            if (isCurrentUserRoomHost()) {
+                await writeRoomDoc(activeRoomCode, finishedRoom);
+            }
+            renderRoomControlUI();
+            updateRoomCountdownUI();
+
+            const sorted = normalizeRoomPlayers(finishedRoom.players).sort((a, b) => b.score - a.score);
+            const winner = sorted[0];
+            const rankingText = sorted.map((p, i) => `#${i + 1} ${p.name}: ${p.score} điểm`).join(' • ');
+            launchConfetti(60);
+            showWishModal(
+                '🏆 Kết thúc trận đấu phòng!',
+                winner ? `Người chiến thắng: ${winner.name} (${winner.score} điểm)` : 'Trận đấu kết thúc!',
+                `Bảng kết quả: ${rankingText}`
+            );
+        }
+
+        function stopRoomLoops() {
+            if (roomPollTimer) {
+                clearInterval(roomPollTimer);
+                roomPollTimer = null;
+            }
+            if (roomCountdownTimer) {
+                clearInterval(roomCountdownTimer);
+                roomCountdownTimer = null;
+            }
+        }
+
+        function startRoomLoops() {
+            stopRoomLoops();
+            roomCountdownTimer = setInterval(updateRoomCountdownUI, 250);
+            roomPollTimer = setInterval(async () => {
+                if (bbSubMode !== 'room' || !activeRoomCode) return;
+                const fresh = await readRoomDoc(activeRoomCode);
+                if (fresh && fresh.code) {
+                    const prevStatus = activeRoomData?.status;
+                    activeRoomData = fresh;
+                    renderRoomControlUI();
+                    updateRoomCountdownUI();
+                    if (prevStatus !== 'playing' && fresh.status === 'playing') {
+                        state.bbScore = 0;
+                        state.bbCombo = 0;
+                        state.bbBatchPlacedCount = 0;
+                        state.bbBatchClearedAny = false;
+                        state.bbBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+                        state.bbTray = [pickWeightedShape(), pickWeightedShape(), pickWeightedShape()];
+                        saveLocalState();
+                        renderBlockBlast();
+                        showComboToast('⚔️ CHỦ PHÒNG ĐÃ BẮT ĐẦU!', 'Chúc bạn thi đấu thật tốt!');
+                    } else if (fresh.status === 'finished' && roomFinishedShownForEndTime !== Number(fresh.endsAt || 1)) {
+                        roomFinishedShownForEndTime = Number(fresh.endsAt || 1);
+                        const sorted = normalizeRoomPlayers(fresh.players).sort((a, b) => b.score - a.score);
+                        const winner = sorted[0];
+                        const rankingText = sorted.map((p, i) => `#${i + 1} ${p.name}: ${p.score} điểm`).join(' • ');
+                        showWishModal(
+                            '🏆 Hết giờ thi đấu!',
+                            winner ? `Người chiến thắng: ${winner.name} (${winner.score} điểm)` : 'Trận đấu kết thúc!',
+                            `Bảng kết quả: ${rankingText}`
+                        );
+                    }
+                }
+            }, 1800);
+        }
+
         window.resetBlockBlast = function () {
             state.bbScore = 0;
             state.bbCombo = 0;
@@ -2486,6 +3143,9 @@
             state.bbTray = [pickWeightedShape(), pickWeightedShape(), pickWeightedShape()];
             saveLocalState();
             syncCurrentStateToServer(false);
+            if (bbSubMode === 'room' && activeRoomCode) {
+                syncRoomPlayerScore(0);
+            }
             renderBlockBlast();
         };
 
@@ -2786,6 +3446,9 @@
             }
 
             state.bbScore += earned;
+            if (bbSubMode === 'room' && activeRoomCode) {
+                syncRoomPlayerScore(state.bbScore);
+            }
             if (state.bbScore > state.bbBestScore) {
                 state.bbBestScore = state.bbScore;
                 syncLeaderboardScore();
@@ -2807,6 +3470,16 @@
             renderBlockBlast();
 
             if (!hasAnyValidMove(state.bbBoard, state.bbTray)) {
+                if (bbSubMode === 'room' && activeRoomData?.status === 'playing') {
+                    // Trong chế độ đấu phòng, hết nước đi tự mở bàn cờ mới để tiếp tục ghi điểm tới khi hết giờ
+                    state.bbBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+                    state.bbTray = [pickWeightedShape(), pickWeightedShape(), pickWeightedShape()];
+                    state.bbCombo = 0;
+                    saveLocalState();
+                    renderBlockBlast();
+                    showComboToast('🔄 Hết nước đi — Mở bàn cờ mới!', 'Tiếp tục ghi điểm đến khi hết giờ');
+                    return;
+                }
                 setTimeout(() => {
                     showWishModal(
                         '🧩 Hết nước đi!',
