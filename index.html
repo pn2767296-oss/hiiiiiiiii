@@ -270,20 +270,42 @@
             cursor: grabbing;
         }
 
-        .piece-cell {
-            width: 16px;
-            height: 16px;
-            border-radius: 4px;
-        }
-
         #dragFloatingPiece {
             position: fixed;
             pointer-events: none;
             z-index: 70;
             display: none;
-            transform: translate3d(-50%, -50%, 0);
+            transform: translate3d(0, 0, 0);
             will-change: transform, left, top;
             filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
+        }
+
+        @keyframes comboPop {
+            0% {
+                opacity: 0;
+                transform: translate3d(-50%, -30%, 0) scale(0.75);
+            }
+            20% {
+                opacity: 1;
+                transform: translate3d(-50%, -50%, 0) scale(1.08);
+            }
+            80% {
+                opacity: 1;
+                transform: translate3d(-50%, -62%, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(-50%, -78%, 0) scale(0.92);
+            }
+        }
+
+        .combo-toast {
+            position: fixed;
+            top: 42%;
+            left: 50%;
+            z-index: 85;
+            pointer-events: none;
+            animation: comboPop 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         #confettiCanvas {
@@ -434,10 +456,18 @@
                 </div>
 
                 <div id="bbBoard" class="grid grid-cols-8 gap-1.5 p-2.5 rounded-2xl bg-slate-950/75 border border-white/10"></div>
-                <div id="bbTray" class="grid grid-cols-3 gap-2 mt-4"></div>
+                <div class="flex items-center justify-between mt-2.5 text-[11px] text-indigo-200/80">
+                    <span id="bbComboBadge" class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/10 font-bold text-amber-200">
+                        🔥 Combo: x0
+                    </span>
+                    <span id="bbDifficultyHint" class="text-rose-200/85 font-medium">
+                        Độ khó: Thử thách (có 3×3)
+                    </span>
+                </div>
+                <div id="bbTray" class="grid grid-cols-3 gap-2 mt-3"></div>
 
                 <p class="text-[11px] text-center text-indigo-200/75 mt-3">
-                    Kéo thả khối vào bàn cờ 8×8. Lấp đầy hàng hoặc cột để ghi điểm &amp; nhận lời chúc!
+                    Kéo thả khối vào bàn cờ 8×8. Ăn liên tiếp nhiều lượt để tăng Combo &amp; dọn sạch bàn cờ để nhận thưởng lớn!
                 </p>
             </div>
         </section>
@@ -540,7 +570,6 @@
             </div>
 
             <div class="space-y-4">
-                <!-- Tài khoản đồng bộ đa thiết bị -->
                 <div class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-300/30 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold uppercase tracking-wider text-amber-200">👤 Tài khoản đồng bộ máy khác</span>
@@ -629,6 +658,7 @@
         const APP_ID = 'chuc-buoi-toi-vui-ve-v1';
         const STORAGE_KEY = 'evening_wish_app_state_v2';
         const ACCOUNT_SESSION_KEY = 'evening_wish_account_session_v1';
+        const LOCAL_ACCOUNTS_KEY = 'evening_wish_local_accounts_v1';
 
         const GIFT_THEMES = [
             { lidFrom: '#fb7185', lidTo: '#e11d48', boxFrom: '#f43f5e', boxTo: '#9f1239', ribbon: '#fde047', ribbonDark: '#facc15' },
@@ -678,14 +708,21 @@
         ];
 
         const BLOCK_SHAPES = [
-            { name: '1x1', cells: [[0, 0]], color: '#fbbf24' },
-            { name: '2x1', cells: [[0, 0], [0, 1]], color: '#38bdf8' },
-            { name: '1x2', cells: [[0, 0], [1, 0]], color: '#38bdf8' },
-            { name: '3x1', cells: [[0, 0], [0, 1], [0, 2]], color: '#34d399' },
-            { name: '1x3', cells: [[0, 0], [1, 0], [2, 0]], color: '#34d399' },
-            { name: '2x2', cells: [[0, 0], [0, 1], [1, 0], [1, 1]], color: '#f472b6' },
-            { name: 'L-nho', cells: [[0, 0], [1, 0], [1, 1]], color: '#c084fc' },
-            { name: 'T-nho', cells: [[0, 0], [0, 1], [0, 2], [1, 1]], color: '#fb923c' }
+            { name: '1x1', cells: [[0, 0]], color: '#fbbf24', weight: 1 },
+            { name: '2x1', cells: [[0, 0], [0, 1]], color: '#38bdf8', weight: 1.5 },
+            { name: '1x2', cells: [[0, 0], [1, 0]], color: '#38bdf8', weight: 1.5 },
+            { name: '3x1', cells: [[0, 0], [0, 1], [0, 2]], color: '#34d399', weight: 2 },
+            { name: '1x3', cells: [[0, 0], [1, 0], [2, 0]], color: '#34d399', weight: 2 },
+            { name: '2x2', cells: [[0, 0], [0, 1], [1, 0], [1, 1]], color: '#f472b6', weight: 2.2 },
+            { name: 'L-nho', cells: [[0, 0], [1, 0], [1, 1]], color: '#c084fc', weight: 2 },
+            { name: 'L-dai', cells: [[0, 0], [1, 0], [2, 0], [2, 1]], color: '#a855f7', weight: 2.4 },
+            { name: 'T-nho', cells: [[0, 0], [0, 1], [0, 2], [1, 1]], color: '#fb923c', weight: 2.2 },
+            { name: 'Z-ngang', cells: [[0, 0], [0, 1], [1, 1], [1, 2]], color: '#fb7185', weight: 2.3 },
+            { name: '3x3', cells: [
+                [0, 0], [0, 1], [0, 2],
+                [1, 0], [1, 1], [1, 2],
+                [2, 0], [2, 1], [2, 2]
+            ], color: '#ef4444', weight: 1.8 }
         ];
 
         const defaultState = () => ({
@@ -700,6 +737,7 @@
             collection: [],
             bbScore: 0,
             bbBestScore: 0,
+            bbCombo: 0,
             bbBoard: Array.from({ length: 8 }, () => Array(8).fill(null)),
             bbTray: [null, null, null]
         });
@@ -726,6 +764,7 @@
                     ...base,
                     ...parsed,
                     volume: typeof parsed.volume === 'number' ? Math.min(1, Math.max(0, parsed.volume)) : 0.5,
+                    bbCombo: Math.max(0, Number(parsed.bbCombo || 0)),
                     collection: Array.isArray(parsed.collection) ? parsed.collection : [],
                     bbBoard: Array.isArray(parsed.bbBoard) && parsed.bbBoard.length === 8
                         ? parsed.bbBoard
@@ -742,9 +781,22 @@
         function saveLocalState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch {}
+        }
+
+        function loadLocalAccountsMap() {
+            try {
+                const raw = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
+                return raw ? JSON.parse(raw) : {};
             } catch {
-                // Bỏ qua lỗi lưu trữ cục bộ nếu đầy
+                return {};
             }
+        }
+
+        function saveLocalAccountsMap(map) {
+            try {
+                localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(map));
+            } catch {}
         }
 
         function loadAccountSession() {
@@ -775,12 +827,23 @@
         }
 
         async function hashPassword(password) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(String(password));
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(hashBuffer))
-                .map((b) => b.toString(16).padStart(2, '0'))
-                .join('');
+            const plain = String(password || '');
+            if (window.crypto && window.crypto.subtle) {
+                try {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(plain);
+                    const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+                    return Array.from(new Uint8Array(hashBuffer))
+                        .map((b) => b.toString(16).padStart(2, '0'))
+                        .join('');
+                } catch {}
+            }
+            let h = 2166136261;
+            for (let i = 0; i < plain.length; i++) {
+                h ^= plain.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return 'fnv1a_' + (h >>> 0).toString(16);
         }
 
         function getActiveUserId() {
@@ -835,6 +898,8 @@
             try {
                 const app = initializeApp(FIREBASE_CONFIG);
                 db = getFirestore(app);
+                const testRef = doc(db, 'artifacts', APP_ID, 'public', 'meta', 'ping');
+                await getDoc(testRef);
                 cloudReady = true;
                 if (badge) badge.classList.remove('hidden');
                 if (textEl) textEl.textContent = 'Máy chủ Online';
@@ -848,7 +913,7 @@
             } catch {
                 cloudReady = false;
                 if (badge) badge.classList.remove('hidden');
-                if (textEl) textEl.textContent = 'Lưu máy cục bộ';
+                if (textEl) textEl.textContent = 'Lưu trình duyệt';
             }
         }
 
@@ -874,11 +939,22 @@
         }
 
         async function pullAccountStateFromCloud(accountId) {
-            if (!cloudReady || !db || !accountId) return false;
-            const accRef = doc(db, 'artifacts', APP_ID, 'accounts', accountId);
-            const snap = await getDoc(accRef);
-            if (!snap.exists()) return false;
-            const accDoc = snap.data();
+            if (!accountId) return false;
+            let remoteDoc = null;
+            if (cloudReady && db) {
+                try {
+                    const accRef = doc(db, 'artifacts', APP_ID, 'accounts', accountId);
+                    const snap = await getDoc(accRef);
+                    if (snap.exists()) {
+                        remoteDoc = snap.data();
+                    }
+                } catch {}
+            }
+            const localAccounts = loadLocalAccountsMap();
+            const localDoc = localAccounts[accountId] || null;
+            const accDoc = remoteDoc || localDoc;
+            if (!accDoc) return false;
+
             const savedProfile = accDoc.profileState || {};
             state = {
                 ...defaultState(),
@@ -901,8 +977,33 @@
         async function syncCurrentStateToServer(showNotice = false) {
             saveLocalState();
             updateAccountUI();
+
+            if (accountSession && accountSession.accountId) {
+                const accId = accountSession.accountId;
+                const localAccounts = loadLocalAccountsMap();
+                if (localAccounts[accId]) {
+                    localAccounts[accId] = {
+                        ...localAccounts[accId],
+                        displayUsername: accountSession.displayUsername || accId,
+                        bestScore: Math.max(0, Number(state.bbBestScore || 0)),
+                        profileState: {
+                            ...state,
+                            userName: state.userName || accountSession.displayUsername || accId
+                        },
+                        updatedAt: Date.now()
+                    };
+                    saveLocalAccountsMap(localAccounts);
+                }
+            }
+
             if (!cloudReady || !db) {
-                if (showNotice) setAuthFeedback('Đang lưu trên máy hiện tại (chưa kết nối máy chủ).', true);
+                if (showNotice) {
+                    setAuthFeedback(
+                        accountSession
+                            ? 'Đã lưu tiến trình tài khoản trên trình duyệt này.'
+                            : 'Đang lưu trên máy hiện tại.'
+                    );
+                }
                 return;
             }
             try {
@@ -930,21 +1031,30 @@
                 if (textEl) textEl.textContent = 'Đã đồng bộ';
                 if (showNotice) setAuthFeedback('Đã đồng bộ toàn bộ tiến trình & kỷ lục lên máy chủ!');
             } catch {
-                if (showNotice) setAuthFeedback('Không thể đồng bộ lúc này, vui lòng thử lại.', true);
+                if (showNotice) setAuthFeedback('Đã lưu local; máy chủ đồng bộ tạm ngắt kết nối.', true);
             }
         }
 
         async function syncLeaderboardScore() {
-            if (!cloudReady || !db) return;
             const best = Math.max(0, Number(state.bbBestScore || 0));
-            if (best <= 0) return;
+            const displayName = (state.userName || accountSession?.displayUsername || 'Người chơi mới').trim() || 'Người chơi mới';
+            const lbId = accountSession && accountSession.accountId
+                ? `acc_${accountSession.accountId}`
+                : getActiveUserId();
+
             try {
-                const lbId = accountSession && accountSession.accountId
-                    ? `acc_${accountSession.accountId}`
-                    : getActiveUserId();
+                const localLb = JSON.parse(localStorage.getItem('evening_wish_local_lb_v1') || '{}');
+                if (best > 0) {
+                    localLb[lbId] = { name: displayName, score: Math.max(best, Number(localLb[lbId]?.score || 0)), updatedAt: Date.now() };
+                    localStorage.setItem('evening_wish_local_lb_v1', JSON.stringify(localLb));
+                }
+            } catch {}
+
+            if (!cloudReady || !db || best <= 0) return;
+            try {
                 const lbRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'blockBlastLeaderboard', lbId);
                 await setDoc(lbRef, {
-                    name: (state.userName || accountSession?.displayUsername || 'Người chơi mới').trim() || 'Người chơi mới',
+                    name: displayName,
                     score: best,
                     updatedAt: Date.now()
                 }, { merge: true });
@@ -965,19 +1075,30 @@
                 setAuthFeedback('Mật khẩu cần tối thiểu 4 ký tự.', true);
                 return;
             }
-            if (!cloudReady || !db) {
-                setAuthFeedback('Chưa kết nối được máy chủ Firestore để đồng bộ tài khoản.', true);
-                return;
-            }
 
             try {
                 setAuthFeedback('Đang xử lý tài khoản...');
-                const accRef = doc(db, 'artifacts', APP_ID, 'accounts', accountId);
-                const snap = await getDoc(accRef);
                 const passHash = await hashPassword(rawPass);
+                const localAccounts = loadLocalAccountsMap();
+
+                let remoteDoc = null;
+                let remoteExists = false;
+                if (cloudReady && db) {
+                    try {
+                        const accRef = doc(db, 'artifacts', APP_ID, 'accounts', accountId);
+                        const snap = await getDoc(accRef);
+                        remoteExists = snap.exists();
+                        if (remoteExists) remoteDoc = snap.data();
+                    } catch {
+                        cloudReady = false;
+                    }
+                }
+
+                const existingDoc = remoteDoc || localAccounts[accountId] || null;
+                const alreadyExists = remoteExists || Boolean(localAccounts[accountId]);
 
                 if (mode === 'register') {
-                    if (snap.exists()) {
+                    if (alreadyExists) {
                         setAuthFeedback('Tên tài khoản này đã tồn tại, hãy bấm Đăng nhập.', true);
                         return;
                     }
@@ -985,7 +1106,7 @@
                         ...state,
                         userName: state.userName && state.userName !== 'Người chơi mới' ? state.userName : cleanUser
                     };
-                    await setDoc(accRef, {
+                    const newAccPayload = {
                         accountId,
                         displayUsername: cleanUser,
                         passwordHash: passHash,
@@ -993,33 +1114,49 @@
                         profileState: initialProfile,
                         createdAt: Date.now(),
                         updatedAt: Date.now()
-                    });
+                    };
+
+                    localAccounts[accountId] = newAccPayload;
+                    saveLocalAccountsMap(localAccounts);
+
+                    if (cloudReady && db) {
+                        try {
+                            const accRef = doc(db, 'artifacts', APP_ID, 'accounts', accountId);
+                            await setDoc(accRef, newAccPayload);
+                        } catch {
+                            cloudReady = false;
+                        }
+                    }
+
                     state = { ...defaultState(), ...initialProfile };
                     saveAccountSession({ accountId, displayUsername: cleanUser });
                     saveLocalState();
                     applyAllUI();
                     await syncLeaderboardScore();
-                    setAuthFeedback('Đăng ký thành công! Mọi tiến trình đã được liên kết tài khoản.');
+                    setAuthFeedback(
+                        cloudReady
+                            ? 'Đăng ký thành công! Đã đồng bộ lên máy chủ.'
+                            : 'Đăng ký thành công trên trình duyệt này!'
+                    );
                 } else {
-                    if (!snap.exists()) {
+                    if (!alreadyExists || !existingDoc) {
                         setAuthFeedback('Không tìm thấy tài khoản này. Bạn có thể bấm Đăng ký mới.', true);
                         return;
                     }
-                    const data = snap.data();
-                    if (data.passwordHash !== passHash) {
+                    if (existingDoc.passwordHash !== passHash) {
                         setAuthFeedback('Mật khẩu chưa chính xác.', true);
                         return;
                     }
                     saveAccountSession({
                         accountId,
-                        displayUsername: data.displayUsername || cleanUser
+                        displayUsername: existingDoc.displayUsername || cleanUser
                     });
                     await pullAccountStateFromCloud(accountId);
                     await syncLeaderboardScore();
                     setAuthFeedback('Đăng nhập thành công! Đã khôi phục đầy đủ tên, kỷ lục & bộ sưu tập.');
                 }
             } catch {
-                setAuthFeedback('Có lỗi xảy ra khi kết nối tài khoản.', true);
+                setAuthFeedback('Không thể xử lý tài khoản lúc này, hãy thử lại.', true);
             }
         };
 
@@ -1029,49 +1166,435 @@
             setAuthFeedback('Đã đăng xuất tài khoản đồng bộ trên máy này.');
         };
 
-        // --- HỆ THỐNG TỰ QUÉT NHẠC .MP3 TỪ REPO GITHUB ---
-        function formatTrackTitleFromFile(filename) {
-            const cleanName = String(filename || '')
-                .split('/')
-                .pop()
+        // --- CHẾ ĐỘ 3: BLOCK BLAST (NÂNG ĐỘ KHÓ, CÓ KHỐI 3x3, COMBO & DỌN SẠCH SÀN) ---
+        function pickWeightedBlockShape() {
+            const totalWeight = BLOCK_SHAPES.reduce((sum, s) => sum + (s.weight || 1), 0);
+            let r = Math.random() * totalWeight;
+            for (const shape of BLOCK_SHAPES) {
+                r -= (shape.weight || 1);
+                if (r <= 0) {
+                    return { name: shape.name, cells: shape.cells, color: shape.color };
+                }
+            }
+            const fallback = BLOCK_SHAPES[BLOCK_SHAPES.length - 1];
+            return { name: fallback.name, cells: fallback.cells, color: fallback.color };
+        }
+
+        function ensureTrayPieces() {
+            const allEmpty = state.bbTray.every(p => !p);
+            if (allEmpty) {
+                state.bbTray = [0, 1, 2].map(() => pickWeightedBlockShape());
+            }
+        }
+
+        function showComboPopup(title, subtitle) {
+            if (state.pauseAnimations) return;
+            const existing = document.querySelector('.combo-toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'combo-toast glass-panel px-5 py-3 rounded-2xl border border-amber-300/60 text-center shadow-2xl';
+            toast.innerHTML = `
+                <div class="text-base sm:text-lg font-extrabold text-amber-300 tracking-wide">${escapeHtml(title)}</div>
+                <div class="text-xs font-semibold text-emerald-200 mt-0.5">${escapeHtml(subtitle)}</div>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 1400);
+        }
+
+        function updateComboBadgeUI() {
+            const badge = document.getElementById('bbComboBadge');
+            if (!badge) return;
+            const c = Math.max(0, Number(state.bbCombo || 0));
+            badge.textContent = `🔥 Combo: x${c}`;
+            badge.className = c > 0
+                ? 'px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 font-extrabold text-amber-200'
+                : 'px-2.5 py-0.5 rounded-full bg-white/10 border border-white/10 font-bold text-indigo-200/80';
+        }
+
+        function renderBlockBlast() {
+            ensureTrayPieces();
+            updateComboBadgeUI();
+            const boardEl = document.getElementById('bbBoard');
+            const trayEl = document.getElementById('bbTray');
+            const scoreEl = document.getElementById('bbScore');
+            const bestEl = document.getElementById('bbBestScore');
+            if (!boardEl || !trayEl) return;
+
+            if (scoreEl) scoreEl.textContent = String(state.bbScore || 0);
+            if (bestEl) bestEl.textContent = String(state.bbBestScore || 0);
+
+            boardEl.innerHTML = '';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const cellColor = state.bbBoard[r][c];
+                    const div = document.createElement('div');
+                    div.dataset.row = String(r);
+                    div.dataset.col = String(c);
+                    div.className = `board-cell ${cellColor ? 'filled' : ''}`;
+                    if (cellColor) {
+                        div.style.backgroundColor = cellColor;
+                    }
+                    boardEl.appendChild(div);
+                }
+            }
+
+            trayEl.innerHTML = '';
+            state.bbTray.forEach((piece, slotIdx) => {
+                const slot = document.createElement('div');
+                slot.className = 'piece-slot rounded-2xl bg-slate-900/60 border border-white/10 p-2';
+                if (!piece) {
+                    slot.innerHTML = '<span class="text-[11px] text-indigo-200/35">Đã dùng</span>';
+                    trayEl.appendChild(slot);
+                    return;
+                }
+
+                const maxR = Math.max(...piece.cells.map(([r]) => r)) + 1;
+                const maxC = Math.max(...piece.cells.map(([, c]) => c)) + 1;
+                const cellPx = piece.name === '3x3' ? 12 : 15;
+                const grid = document.createElement('div');
+                grid.className = 'piece-grid';
+                grid.style.gridTemplateColumns = `repeat(${maxC}, ${cellPx}px)`;
+                grid.style.gridTemplateRows = `repeat(${maxR}, ${cellPx}px)`;
+
+                const cellMap = new Set(piece.cells.map(([r, c]) => `${r},${c}`));
+                for (let r = 0; r < maxR; r++) {
+                    for (let c = 0; c < maxC; c++) {
+                        const pc = document.createElement('div');
+                        pc.style.width = `${cellPx}px`;
+                        pc.style.height = `${cellPx}px`;
+                        pc.style.borderRadius = '4px';
+                        if (cellMap.has(`${r},${c}`)) {
+                            pc.style.backgroundColor = piece.color;
+                        } else {
+                            pc.style.background = 'transparent';
+                        }
+                        grid.appendChild(pc);
+                    }
+                }
+
+                grid.addEventListener('pointerdown', (e) => startPieceDrag(e, slotIdx, piece));
+                slot.appendChild(grid);
+                trayEl.appendChild(slot);
+            });
+        }
+
+        function canPlacePiece(piece, startR, startC) {
+            if (!piece) return false;
+            return piece.cells.every(([dr, dc]) => {
+                const r = startR + dr;
+                const c = startC + dc;
+                return r >= 0 && r < 8 && c >= 0 && c < 8 && !state.bbBoard[r][c];
+            });
+        }
+
+        function clearBoardPreview() {
+            document.querySelectorAll('#bbBoard .board-cell').forEach(el => {
+                el.classList.remove('preview-valid', 'preview-invalid');
+            });
+        }
+
+        function updateBoardPreview(piece, startR, startC) {
+            clearBoardPreview();
+            if (!piece || startR === null || startC === null) return;
+            const valid = canPlacePiece(piece, startR, startC);
+            piece.cells.forEach(([dr, dc]) => {
+                const r = startR + dr;
+                const c = startC + dc;
+                if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+                    const cellEl = document.querySelector(`#bbBoard .board-cell[data-row="${r}"][data-col="${c}"]`);
+                    if (cellEl) {
+                        cellEl.classList.add(valid ? 'preview-valid' : 'preview-invalid');
+                    }
+                }
+            });
+        }
+
+        function getBoardCellMetrics() {
+            const boardEl = document.getElementById('bbBoard');
+            if (!boardEl) return null;
+            const rect = boardEl.getBoundingClientRect();
+            const style = window.getComputedStyle(boardEl);
+            const padL = parseFloat(style.paddingLeft) || 10;
+            const padR = parseFloat(style.paddingRight) || 10;
+            const padT = parseFloat(style.paddingTop) || 10;
+            const padB = parseFloat(style.paddingBottom) || 10;
+            const gap = parseFloat(style.gap) || 6;
+            const innerW = rect.width - padL - padR;
+            const innerH = rect.height - padT - padB;
+            const cellW = (innerW - gap * 7) / 8;
+            const cellH = (innerH - gap * 7) / 8;
+            return { rect, padL, padT, gap, cellW, cellH };
+        }
+
+        function getHoveredBoardCoords(clientX, clientY, piece) {
+            const m = getBoardCellMetrics();
+            if (!m || !piece) return null;
+
+            const stepX = m.cellW + m.gap;
+            const stepY = m.cellH + m.gap;
+            const maxR = Math.max(...piece.cells.map(([r]) => r));
+            const maxC = Math.max(...piece.cells.map(([, c]) => c));
+
+            const pieceW = (maxC + 1) * m.cellW + maxC * m.gap;
+            const pieceH = (maxR + 1) * m.cellH + maxR * m.gap;
+            const topLeftX = clientX - pieceW / 2;
+            const topLeftY = clientY - pieceH / 2 - m.cellH * 0.45;
+
+            const startX = m.rect.left + m.padL;
+            const startY = m.rect.top + m.padT;
+            const endX = startX + m.cellW * 8 + m.gap * 7;
+            const endY = startY + m.cellH * 8 + m.gap * 7;
+
+            if (
+                topLeftX + pieceW < startX - m.cellW * 0.5 ||
+                topLeftX > endX + m.cellW * 0.5 ||
+                topLeftY + pieceH < startY - m.cellH * 0.5 ||
+                topLeftY > endY + m.cellH * 0.5
+            ) {
+                return null;
+            }
+
+            const anchorC = Math.round((topLeftX - startX) / stepX);
+            const anchorR = Math.round((topLeftY - startY) / stepY);
+            return { r: anchorR, c: anchorC };
+        }
+
+        function startPieceDrag(e, slotIdx, piece) {
+            e.preventDefault();
+            const floating = document.getElementById('dragFloatingPiece');
+            if (!floating) return;
+
+            const m = getBoardCellMetrics();
+            const cellPx = m ? Math.max(20, Math.min(36, Math.round(m.cellW))) : 26;
+            const gapPx = m ? Math.max(3, Math.round(m.gap)) : 5;
+
+            const maxR = Math.max(...piece.cells.map(([r]) => r)) + 1;
+            const maxC = Math.max(...piece.cells.map(([, c]) => c)) + 1;
+            const cellMap = new Set(piece.cells.map(([r, c]) => `${r},${c}`));
+
+            floating.innerHTML = '';
+            const g = document.createElement('div');
+            g.className = 'piece-grid';
+            g.style.gap = `${gapPx}px`;
+            g.style.gridTemplateColumns = `repeat(${maxC}, ${cellPx}px)`;
+            g.style.gridTemplateRows = `repeat(${maxR}, ${cellPx}px)`;
+            for (let r = 0; r < maxR; r++) {
+                for (let c = 0; c < maxC; c++) {
+                    const d = document.createElement('div');
+                    d.style.width = `${cellPx}px`;
+                    d.style.height = `${cellPx}px`;
+                    d.style.borderRadius = '6px';
+                    if (cellMap.has(`${r},${c}`)) {
+                        d.style.backgroundColor = piece.color;
+                    }
+                    g.appendChild(d);
+                }
+            }
+            floating.appendChild(g);
+            floating.style.display = 'block';
+
+            const pieceW = maxC * cellPx + (maxC - 1) * gapPx;
+            const pieceH = maxR * cellPx + (maxR - 1) * gapPx;
+            const liftOffsetY = cellPx * 0.45;
+            floating.style.left = `${e.clientX - pieceW / 2}px`;
+            floating.style.top = `${e.clientY - pieceH / 2 - liftOffsetY}px`;
+
+            dragState = { slotIdx, piece, pieceW, pieceH, liftOffsetY };
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (!dragState) return;
+            const floating = document.getElementById('dragFloatingPiece');
+            if (floating) {
+                floating.style.left = `${e.clientX - dragState.pieceW / 2}px`;
+                floating.style.top = `${e.clientY - dragState.pieceH / 2 - dragState.liftOffsetY}px`;
+            }
+            const coords = getHoveredBoardCoords(e.clientX, e.clientY, dragState.piece);
+            if (coords) {
+                updateBoardPreview(dragState.piece, coords.r, coords.c);
+            } else {
+                clearBoardPreview();
+            }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!dragState) return;
+            const floating = document.getElementById('dragFloatingPiece');
+            if (floating) floating.style.display = 'none';
+            clearBoardPreview();
+
+            const coords = getHoveredBoardCoords(e.clientX, e.clientY, dragState.piece);
+            if (coords && canPlacePiece(dragState.piece, coords.r, coords.c)) {
+                dragState.piece.cells.forEach(([dr, dc]) => {
+                    state.bbBoard[coords.r + dr][coords.c + dc] = dragState.piece.color;
+                });
+                state.bbTray[dragState.slotIdx] = null;
+
+                let earned = dragState.piece.cells.length * 10;
+                const fullRows = [];
+                const fullCols = [];
+                for (let r = 0; r < 8; r++) {
+                    if (state.bbBoard[r].every(v => Boolean(v))) fullRows.push(r);
+                }
+                for (let c = 0; c < 8; c++) {
+                    if (state.bbBoard.every(row => Boolean(row[c]))) fullCols.push(c);
+                }
+
+                const linesCleared = fullRows.length + fullCols.length;
+                if (linesCleared > 0) {
+                    fullRows.forEach(r => {
+                        for (let c = 0; c < 8; c++) state.bbBoard[r][c] = null;
+                    });
+                    fullCols.forEach(c => {
+                        for (let r = 0; r < 8; r++) state.bbBoard[r][c] = null;
+                    });
+
+                    state.bbCombo = (Number(state.bbCombo || 0)) + 1;
+                    const lineBonus = linesCleared * 120;
+                    const comboBonus = (state.bbCombo - 1) * 75;
+                    earned += lineBonus + comboBonus;
+
+                    const isBoardCompletelyEmpty = state.bbBoard.every(row => row.every(cell => !cell));
+                    if (isBoardCompletelyEmpty) {
+                        earned += 500;
+                        launchConfetti();
+                        showComboPopup('✨ DỌN SẠCH SÀN! +500', `Combo x${state.bbCombo} • Tổng +${earned} điểm`);
+                    } else if (state.bbCombo > 1 || linesCleared > 1) {
+                        showComboPopup(
+                            linesCleared > 1 ? `⚡ ${linesCleared} HÀNG/CỘT!` : `🔥 COMBO x${state.bbCombo}!`,
+                            `Thưởng +${lineBonus + comboBonus} điểm`
+                        );
+                    }
+
+                    const wishText = WHEEL_WISHES[Math.floor(Math.random() * WHEEL_WISHES.length)];
+                    addWishToCollection(
+                        'Block Blast',
+                        isBoardCompletelyEmpty
+                            ? `Dọn sạch bàn cờ (Combo x${state.bbCombo})`
+                            : `Xóa ${linesCleared} hàng/cột (Combo x${state.bbCombo})`,
+                        wishText
+                    );
+                } else {
+                    state.bbCombo = 0;
+                }
+
+                state.bbScore = (state.bbScore || 0) + earned;
+                if (state.bbScore > (state.bbBestScore || 0)) {
+                    state.bbBestScore = state.bbScore;
+                }
+
+                ensureTrayPieces();
+                syncCurrentStateToServer(false);
+                renderBlockBlast();
+            }
+            dragState = null;
+        });
+
+        window.resetBlockBlast = function () {
+            state.bbScore = 0;
+            state.bbCombo = 0;
+            state.bbBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+            state.bbTray = [null, null, null];
+            ensureTrayPieces();
+            syncCurrentStateToServer(false);
+            renderBlockBlast();
+        };
+
+        // --- BẢNG XẾP HẠNG TRỰC TUYẾN ---
+        window.openLeaderboardModal = async function () {
+            const modal = document.getElementById('leaderboardModal');
+            const listEl = document.getElementById('leaderboardList');
+            modal.classList.remove('hidden');
+            listEl.innerHTML = '<div class="text-center text-xs text-indigo-200/70 py-6">Đang tải bảng xếp hạng...</div>';
+
+            const mergedMap = new Map();
+            try {
+                const localLb = JSON.parse(localStorage.getItem('evening_wish_local_lb_v1') || '{}');
+                Object.entries(localLb).forEach(([k, v]) => {
+                    if (v && Number(v.score) > 0) mergedMap.set(k, v);
+                });
+            } catch {}
+
+            if (cloudReady && db) {
+                try {
+                    const q = query(
+                        collection(db, 'artifacts', APP_ID, 'public', 'data', 'blockBlastLeaderboard'),
+                        orderBy('score', 'desc'),
+                        limit(20)
+                    );
+                    const snap = await getDocs(q);
+                    snap.forEach(docSnap => {
+                        const d = docSnap.data();
+                        const prev = mergedMap.get(docSnap.id);
+                        if (!prev || Number(d.score || 0) >= Number(prev.score || 0)) {
+                            mergedMap.set(docSnap.id, d);
+                        }
+                    });
+                } catch {}
+            }
+
+            const rows = Array.from(mergedMap.values()).sort((a, b) => Number(b.score || 0) - Number(a.score || 0)).slice(0, 20);
+            if (rows.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs text-indigo-200/70 py-6">Chưa có ai ghi điểm trên BXH. Hãy chơi Block Blast để dẫn đầu nhé!</div>';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            rows.forEach((item, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10';
+                div.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-sm font-extrabold w-7 text-center">${medal}</span>
+                        <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(item.name || 'Người chơi')}</span>
+                    </div>
+                    <span class="text-xs sm:text-sm font-extrabold text-amber-300 shrink-0">${Number(item.score || 0)} điểm</span>
+                `;
+                listEl.appendChild(div);
+            });
+        };
+
+        window.closeLeaderboardModal = function () {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+        };
+
+        // --- QUÉT NHẠC .MP3 TỪ GITHUB & TRÌNH PHÁT ---
+        function formatTrackTitleFromFile(fileName) {
+            const base = String(fileName || '').split('/').pop() || '';
+            return base
                 .replace(/\.mp3$/i, '')
                 .replace(/[-_]+/g, ' ')
                 .replace(/\s+/g, ' ')
-                .trim();
-            if (!cleanName) return 'Bản nhạc .mp3';
-            return cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+                .trim() || 'Bài nhạc';
         }
 
         function detectGithubRepoInfo() {
             const host = window.location.hostname || '';
-            const parts = window.location.pathname.split('/').filter(Boolean);
+            const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
             const ownerMatch = host.match(/^([^.]+)\.github\.io$/i);
-            if (ownerMatch && parts.length > 0) {
-                return { owner: ownerMatch[1], repo: parts[0] };
-            }
-            return { owner: 'pn2767296-oss', repo: 'hiiiiiiii' };
+            const owner = ownerMatch ? ownerMatch[1] : 'pn2767296-oss';
+            const repo = pathParts.length > 0 ? pathParts[0] : 'hiiiiiiii';
+            return { owner, repo };
         }
 
         async function scanGithubRepositoryMp3() {
             const infoText = document.getElementById('trackInfoText');
             const { owner, repo } = detectGithubRepoInfo();
             const foundTracks = [];
-            const seenUrls = new Set();
+            const seenSrc = new Set();
 
-            const addTrack = (pathOrUrl, customTitle) => {
-                const isFullUrl = /^https?:\/\//i.test(pathOrUrl);
-                const encodedPath = isFullUrl
-                    ? pathOrUrl
-                    : pathOrUrl
-                        .split('/')
-                        .filter(Boolean)
-                        .map(segment => encodeURIComponent(segment))
-                        .join('/');
-                if (!encodedPath || seenUrls.has(encodedPath)) return;
-                seenUrls.add(encodedPath);
+            const addTrack = (filePath) => {
+                const cleanPath = String(filePath || '').replace(/^\/+/, '');
+                if (!cleanPath || !/\.mp3$/i.test(cleanPath)) return;
+                const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+                const src = `https://raw.githubusercontent.com/${owner}/${repo}/main/${encodedPath}`;
+                if (seenSrc.has(src)) return;
+                seenSrc.add(src);
                 foundTracks.push({
-                    title: customTitle || formatTrackTitleFromFile(pathOrUrl),
-                    src: encodedPath,
+                    title: formatTrackTitleFromFile(cleanPath),
+                    src,
                     isLocal: false
                 });
             };
@@ -1584,285 +2107,6 @@
                 }
             }
             requestAnimationFrame(step);
-        };
-
-        // --- CHẾ ĐỘ 3: BLOCK BLAST ---
-        function ensureTrayPieces() {
-            const allEmpty = state.bbTray.every(p => !p);
-            if (allEmpty) {
-                state.bbTray = [0, 1, 2].map(() => {
-                    const shape = BLOCK_SHAPES[Math.floor(Math.random() * BLOCK_SHAPES.length)];
-                    return { name: shape.name, cells: shape.cells, color: shape.color };
-                });
-            }
-        }
-
-        function renderBlockBlast() {
-            ensureTrayPieces();
-            const boardEl = document.getElementById('bbBoard');
-            const trayEl = document.getElementById('bbTray');
-            const scoreEl = document.getElementById('bbScore');
-            const bestEl = document.getElementById('bbBestScore');
-            if (!boardEl || !trayEl) return;
-
-            if (scoreEl) scoreEl.textContent = String(state.bbScore || 0);
-            if (bestEl) bestEl.textContent = String(state.bbBestScore || 0);
-
-            boardEl.innerHTML = '';
-            for (let r = 0; r < 8; r++) {
-                for (let c = 0; c < 8; c++) {
-                    const cellColor = state.bbBoard[r][c];
-                    const div = document.createElement('div');
-                    div.dataset.row = String(r);
-                    div.dataset.col = String(c);
-                    div.className = `board-cell ${cellColor ? 'filled' : ''}`;
-                    if (cellColor) {
-                        div.style.backgroundColor = cellColor;
-                    }
-                    boardEl.appendChild(div);
-                }
-            }
-
-            trayEl.innerHTML = '';
-            state.bbTray.forEach((piece, slotIdx) => {
-                const slot = document.createElement('div');
-                slot.className = 'piece-slot rounded-2xl bg-slate-900/60 border border-white/10 p-2';
-                if (!piece) {
-                    slot.innerHTML = '<span class="text-[11px] text-indigo-200/35">Đã dùng</span>';
-                    trayEl.appendChild(slot);
-                    return;
-                }
-
-                const maxR = Math.max(...piece.cells.map(([r]) => r)) + 1;
-                const maxC = Math.max(...piece.cells.map(([, c]) => c)) + 1;
-                const grid = document.createElement('div');
-                grid.className = 'piece-grid';
-                grid.style.gridTemplateColumns = `repeat(${maxC}, 16px)`;
-                grid.style.gridTemplateRows = `repeat(${maxR}, 16px)`;
-
-                const cellMap = new Set(piece.cells.map(([r, c]) => `${r},${c}`));
-                for (let r = 0; r < maxR; r++) {
-                    for (let c = 0; c < maxC; c++) {
-                        const pc = document.createElement('div');
-                        pc.className = 'piece-cell';
-                        if (cellMap.has(`${r},${c}`)) {
-                            pc.style.backgroundColor = piece.color;
-                        } else {
-                            pc.style.background = 'transparent';
-                        }
-                        grid.appendChild(pc);
-                    }
-                }
-
-                grid.addEventListener('pointerdown', (e) => startPieceDrag(e, slotIdx, piece));
-                slot.appendChild(grid);
-                trayEl.appendChild(slot);
-            });
-        }
-
-        function canPlacePiece(piece, startR, startC) {
-            if (!piece) return false;
-            return piece.cells.every(([dr, dc]) => {
-                const r = startR + dr;
-                const c = startC + dc;
-                return r >= 0 && r < 8 && c >= 0 && c < 8 && !state.bbBoard[r][c];
-            });
-        }
-
-        function clearBoardPreview() {
-            document.querySelectorAll('#bbBoard .board-cell').forEach(el => {
-                el.classList.remove('preview-valid', 'preview-invalid');
-            });
-        }
-
-        function updateBoardPreview(piece, startR, startC) {
-            clearBoardPreview();
-            if (!piece || startR === null || startC === null) return;
-            const valid = canPlacePiece(piece, startR, startC);
-            piece.cells.forEach(([dr, dc]) => {
-                const r = startR + dr;
-                const c = startC + dc;
-                if (r >= 0 && r < 8 && c >= 0 && c < 8) {
-                    const cellEl = document.querySelector(`#bbBoard .board-cell[data-row="${r}"][data-col="${c}"]`);
-                    if (cellEl) {
-                        cellEl.classList.add(valid ? 'preview-valid' : 'preview-invalid');
-                    }
-                }
-            });
-        }
-
-        function getHoveredBoardCoords(clientX, clientY, piece) {
-            const boardEl = document.getElementById('bbBoard');
-            if (!boardEl || !piece) return null;
-            const rect = boardEl.getBoundingClientRect();
-            if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
-                return null;
-            }
-            const cellW = rect.width / 8;
-            const cellH = rect.height / 8;
-            const col = Math.floor((clientX - rect.left) / cellW);
-            const row = Math.floor((clientY - rect.top) / cellH);
-            const maxR = Math.max(...piece.cells.map(([r]) => r));
-            const maxC = Math.max(...piece.cells.map(([, c]) => c));
-            const anchorR = Math.min(7 - maxR, Math.max(0, row - Math.floor(maxR / 2)));
-            const anchorC = Math.min(7 - maxC, Math.max(0, col - Math.floor(maxC / 2)));
-            return { r: anchorR, c: anchorC };
-        }
-
-        function startPieceDrag(e, slotIdx, piece) {
-            e.preventDefault();
-            const floating = document.getElementById('dragFloatingPiece');
-            if (!floating) return;
-
-            const maxR = Math.max(...piece.cells.map(([r]) => r)) + 1;
-            const maxC = Math.max(...piece.cells.map(([, c]) => c)) + 1;
-            const cellMap = new Set(piece.cells.map(([r, c]) => `${r},${c}`));
-
-            floating.innerHTML = '';
-            const g = document.createElement('div');
-            g.className = 'piece-grid';
-            g.style.gridTemplateColumns = `repeat(${maxC}, 24px)`;
-            g.style.gridTemplateRows = `repeat(${maxR}, 24px)`;
-            for (let r = 0; r < maxR; r++) {
-                for (let c = 0; c < maxC; c++) {
-                    const d = document.createElement('div');
-                    d.style.width = '24px';
-                    d.style.height = '24px';
-                    d.style.borderRadius = '6px';
-                    if (cellMap.has(`${r},${c}`)) {
-                        d.style.backgroundColor = piece.color;
-                    }
-                    g.appendChild(d);
-                }
-            }
-            floating.appendChild(g);
-            floating.style.display = 'block';
-            floating.style.left = `${e.clientX}px`;
-            floating.style.top = `${e.clientY}px`;
-
-            dragState = { slotIdx, piece };
-        }
-
-        window.addEventListener('pointermove', (e) => {
-            if (!dragState) return;
-            const floating = document.getElementById('dragFloatingPiece');
-            if (floating) {
-                floating.style.left = `${e.clientX}px`;
-                floating.style.top = `${e.clientY}px`;
-            }
-            const coords = getHoveredBoardCoords(e.clientX, e.clientY, dragState.piece);
-            if (coords) {
-                updateBoardPreview(dragState.piece, coords.r, coords.c);
-            } else {
-                clearBoardPreview();
-            }
-        });
-
-        window.addEventListener('pointerup', (e) => {
-            if (!dragState) return;
-            const floating = document.getElementById('dragFloatingPiece');
-            if (floating) floating.style.display = 'none';
-            clearBoardPreview();
-
-            const coords = getHoveredBoardCoords(e.clientX, e.clientY, dragState.piece);
-            if (coords && canPlacePiece(dragState.piece, coords.r, coords.c)) {
-                dragState.piece.cells.forEach(([dr, dc]) => {
-                    state.bbBoard[coords.r + dr][coords.c + dc] = dragState.piece.color;
-                });
-                state.bbTray[dragState.slotIdx] = null;
-
-                let earned = dragState.piece.cells.length * 10;
-                const fullRows = [];
-                const fullCols = [];
-                for (let r = 0; r < 8; r++) {
-                    if (state.bbBoard[r].every(v => Boolean(v))) fullRows.push(r);
-                }
-                for (let c = 0; c < 8; c++) {
-                    if (state.bbBoard.every(row => Boolean(row[c]))) fullCols.push(c);
-                }
-
-                const linesCleared = fullRows.length + fullCols.length;
-                if (linesCleared > 0) {
-                    fullRows.forEach(r => {
-                        for (let c = 0; c < 8; c++) state.bbBoard[r][c] = null;
-                    });
-                    fullCols.forEach(c => {
-                        for (let r = 0; r < 8; r++) state.bbBoard[r][c] = null;
-                    });
-                    earned += linesCleared * 100;
-                    const wishText = WHEEL_WISHES[Math.floor(Math.random() * WHEEL_WISHES.length)];
-                    addWishToCollection('Block Blast', `Xóa ${linesCleared} hàng/cột`, wishText);
-                }
-
-                state.bbScore = (state.bbScore || 0) + earned;
-                if (state.bbScore > (state.bbBestScore || 0)) {
-                    state.bbBestScore = state.bbScore;
-                }
-
-                ensureTrayPieces();
-                syncCurrentStateToServer(false);
-                renderBlockBlast();
-            }
-            dragState = null;
-        });
-
-        window.resetBlockBlast = function () {
-            state.bbScore = 0;
-            state.bbBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
-            state.bbTray = [null, null, null];
-            ensureTrayPieces();
-            syncCurrentStateToServer(false);
-            renderBlockBlast();
-        };
-
-        // --- BẢNG XẾP HẠNG TRỰC TUYẾN ---
-        window.openLeaderboardModal = async function () {
-            const modal = document.getElementById('leaderboardModal');
-            const listEl = document.getElementById('leaderboardList');
-            modal.classList.remove('hidden');
-            listEl.innerHTML = '<div class="text-center text-xs text-indigo-200/70 py-6">Đang tải bảng xếp hạng...</div>';
-
-            if (!cloudReady || !db) {
-                listEl.innerHTML = '<div class="text-center text-xs text-amber-200 py-6">Kỷ lục hiện tại của bạn: <strong>' + (state.bbBestScore || 0) + '</strong> điểm (chưa kết nối máy chủ BXH).</div>';
-                return;
-            }
-
-            try {
-                const q = query(
-                    collection(db, 'artifacts', APP_ID, 'public', 'data', 'blockBlastLeaderboard'),
-                    orderBy('score', 'desc'),
-                    limit(20)
-                );
-                const snap = await getDocs(q);
-                const rows = [];
-                snap.forEach(docSnap => rows.push(docSnap.data()));
-
-                if (rows.length === 0) {
-                    listEl.innerHTML = '<div class="text-center text-xs text-indigo-200/70 py-6">Chưa có ai ghi điểm trên BXH. Hãy chơi Block Blast để dẫn đầu nhé!</div>';
-                    return;
-                }
-
-                listEl.innerHTML = '';
-                rows.forEach((item, idx) => {
-                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-                    const div = document.createElement('div');
-                    div.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10';
-                    div.innerHTML = `
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="text-sm font-extrabold w-7 text-center">${medal}</span>
-                            <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(item.name || 'Người chơi')}</span>
-                        </div>
-                        <span class="text-xs sm:text-sm font-extrabold text-amber-300 shrink-0">${Number(item.score || 0)} điểm</span>
-                    `;
-                    listEl.appendChild(div);
-                });
-            } catch {
-                listEl.innerHTML = '<div class="text-center text-xs text-rose-200 py-6">Không thể tải bảng xếp hạng lúc này.</div>';
-            }
-        };
-
-        window.closeLeaderboardModal = function () {
-            document.getElementById('leaderboardModal').classList.add('hidden');
         };
 
         // --- CÀI ĐẶT ---
