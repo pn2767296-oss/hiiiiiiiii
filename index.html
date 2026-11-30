@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chúc Vui Vẻ">
+    <link id="pwaManifestLink" rel="manifest">
+    <link id="appleTouchIconLink" rel="apple-touch-icon">
     <title>Chúc bạn buổi chiều chơi game vui vẻ</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -377,21 +383,9 @@
                 <span>⚙️</span>
                 <span>Cài đặt</span>
             </button>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <span id="accountChipBadge" onclick="openSettingsModal()" title="Thông tin tài khoản đồng bộ" class="px-2.5 py-1.5 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/30 text-[11px] font-semibold text-amber-200 cursor-pointer transition">
-                👤 <span id="accountChipName">Khách</span>
-            </span>
-            <span id="cloudSyncBadge" title="Trạng thái đồng bộ máy chủ" class="px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200 hidden sm:inline-flex items-center gap-1">
-                <span>☁️</span>
-                <span id="cloudSyncText">Đang kết nối...</span>
-            </span>
-            <span id="liveClockBadge" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-100">
-                🕒 --:-- • --
-            </span>
-            <button onclick="showModeSelectModal()" class="px-3 py-1.5 rounded-full bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/35 text-pink-100 text-xs sm:text-sm font-semibold transition">
-                Đổi chế độ ⇄
+            <button id="installHomeBtn" type="button" onclick="handleInstallHomeScreen()" title="Tải / Thêm ra Màn hình chính" class="px-3 py-2 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-300/35 text-emerald-100 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                <span>📲</span>
+                <span id="installHomeBtnLabel">Màn hình chính</span>
             </button>
         </div>
     </header>
@@ -591,76 +585,100 @@
                 <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
             </div>
 
-            <div class="space-y-4">
-                <div class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-300/30 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-200">👤 Tài khoản đồng bộ máy khác</span>
-                        <span id="accountStatusPill" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-indigo-100">Chưa đăng nhập</span>
-                    </div>
-                    <p class="text-[11px] text-indigo-100/80 leading-relaxed">
-                        Đăng ký hoặc đăng nhập bằng <strong>Tên tài khoản + Mật khẩu</strong> để sang máy khác vẫn giữ nguyên tên, kỷ lục Xếp hình, lượt mở/quay, bộ sưu tập lời chúc và cài đặt.
-                    </p>
-                    <div id="authLoggedOutBox" class="space-y-2">
-                        <input id="authUsernameInput" type="text" maxlength="24" placeholder="Tên tài khoản (VD: phuc_ngungo)" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
-                        <input id="authPasswordInput" type="password" maxlength="40" placeholder="Mật khẩu (tối thiểu 4 ký tự)" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300">
-                        <div class="grid grid-cols-2 gap-2 pt-0.5">
-                            <button type="button" onclick="handleAccountAuth('login')" class="py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/35 text-emerald-100 text-xs font-bold transition">
-                                🔑 Đăng nhập
-                            </button>
-                            <button type="button" onclick="handleAccountAuth('register')" class="py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
-                                ✨ Đăng ký mới
-                            </button>
-                        </div>
-                    </div>
-                    <div id="authLoggedInBox" class="hidden space-y-2">
-                        <div class="flex items-center justify-between text-xs bg-slate-900/70 px-3 py-2 rounded-xl border border-white/10">
-                            <span class="text-indigo-200">Đang đăng nhập:</span>
-                            <strong id="loggedInAccountLabel" class="text-amber-300"></strong>
-                        </div>
-                        <div class="flex gap-2">
-                            <button type="button" onclick="syncCurrentStateToServer(true)" class="flex-1 py-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-300/35 text-indigo-100 text-xs font-semibold transition">
-                                ☁️ Đồng bộ ngay
-                            </button>
-                            <button type="button" onclick="handleAccountLogout()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/35 text-rose-200 text-xs font-semibold transition">
-                                Đăng xuất
-                            </button>
-                        </div>
-                    </div>
-                    <p id="authFeedbackText" class="text-[11px] text-amber-200 min-h-[16px]"></p>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-2xl bg-white/5 border border-white/10 text-xs">
+                <div class="flex items-center gap-2">
+                    <span id="accountStatusPill" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-indigo-100">Chưa đăng nhập</span>
+                    <span id="accountChipName" class="font-bold text-amber-200 truncate max-w-[140px]">Khách</span>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-indigo-200 mb-1">Tên hiển thị người chơi</label>
-                    <input id="settingUserName" type="text" maxlength="24" placeholder="Nhập tên của bạn..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-300">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-indigo-200 mb-1">Tiêu đề trang chính (để trống để tự động theo tên &amp; buổi)</label>
-                    <input id="settingHeading" type="text" maxlength="60" placeholder="Tự động: Chúc <tên> <buổi> chơi game vui vẻ" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-300">
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs font-semibold text-indigo-200 mb-1">
-                        <span>Âm lượng nhạc nền</span>
-                        <span id="settingVolumeLabel">50%</span>
-                    </div>
-                    <input id="settingVolume" type="range" min="0" max="100" value="50" oninput="updateVolumePreview(this.value)" class="w-full accent-amber-300">
-                </div>
-
-                <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-                    <span class="text-xs sm:text-sm font-medium">Tạm dừng hiệu ứng sao &amp; lắc quà</span>
-                    <input id="settingPauseAnim" type="checkbox" class="w-4 h-4 accent-amber-300">
-                </label>
-
-                <div class="pt-2 border-t border-white/10 flex flex-wrap gap-2">
-                    <button type="button" onclick="resetBoxAndWheelTurns()" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/30 text-amber-200 text-xs font-semibold transition">
-                        Đặt lại lượt quà/quay
-                    </button>
-                    <button type="button" onclick="saveSettings()" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 text-slate-950 text-xs font-extrabold transition">
-                        Lưu cài đặt
-                    </button>
+                <div class="flex items-center gap-2">
+                    <span id="liveClockBadge" class="text-[11px] text-indigo-200/80"></span>
+                    <span id="cloudSyncBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-semibold">
+                        <span id="cloudSyncText">Máy chủ Online</span>
+                    </span>
                 </div>
             </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-white/10 mb-4 space-y-2.5">
+                <div class="text-xs font-bold text-amber-200">🔐 Tài khoản đồng bộ đa thiết bị</div>
+                <div id="authLoggedOutBox" class="space-y-2">
+                    <input id="authUsernameInput" type="text" placeholder="Tên tài khoản (VD: phuc_123)" class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 text-xs text-white placeholder-indigo-200/45 focus:outline-none focus:border-amber-300">
+                    <input id="authPasswordInput" type="password" placeholder="Mật khẩu (tối thiểu 4 ký tự)" class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 text-xs text-white placeholder-indigo-200/45 focus:outline-none focus:border-amber-300">
+                    <div class="flex gap-2 pt-0.5">
+                        <button type="button" onclick="handleAccountAuth('login')" class="flex-1 py-2 rounded-xl bg-amber-400/25 hover:bg-amber-400/40 border border-amber-300/40 text-amber-100 text-xs font-bold transition">
+                            Đăng nhập
+                        </button>
+                        <button type="button" onclick="handleAccountAuth('register')" class="flex-1 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/40 text-emerald-100 text-xs font-bold transition">
+                            Đăng ký mới
+                        </button>
+                    </div>
+                </div>
+                <div id="authLoggedInBox" class="hidden flex items-center justify-between gap-2 pt-1">
+                    <div class="text-xs text-emerald-200 truncate">
+                        Đang dùng tài khoản: <strong id="loggedInAccountLabel"></strong>
+                    </div>
+                    <button type="button" onclick="handleAccountLogout()" class="px-3 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-100 text-xs font-bold shrink-0 transition">
+                        Đăng xuất
+                    </button>
+                </div>
+                <div id="authFeedbackText" class="text-[11px] min-h-[16px] text-emerald-300"></div>
+            </div>
+
+            <div class="space-y-3.5 text-left">
+                <div>
+                    <label for="settingUserName" class="block text-xs font-semibold text-indigo-200 mb-1">Tên hiển thị</label>
+                    <input id="settingUserName" type="text" placeholder="Nhập tên của bạn..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white placeholder-indigo-200/45 focus:outline-none focus:border-amber-300">
+                </div>
+
+                <div>
+                    <label for="settingHeading" class="block text-xs font-semibold text-indigo-200 mb-1">Câu chào tùy chỉnh (để trống để tự theo buổi &amp; tên)</label>
+                    <input id="settingHeading" type="text" placeholder="VD: Chúc Phúc buổi tối chơi game vui vẻ" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white placeholder-indigo-200/45 focus:outline-none focus:border-amber-300">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between text-xs font-semibold text-indigo-200 mb-1">
+                        <label for="settingVolume">Âm lượng nhạc nền</label>
+                        <span id="settingVolumeLabel" class="text-amber-200 font-bold">50%</span>
+                    </div>
+                    <input id="settingVolume" type="range" min="0" max="100" value="50" oninput="updateVolumePreview(this.value)" class="w-full accent-amber-400 cursor-pointer">
+                </div>
+
+                <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer">
+                    <span class="text-xs font-semibold text-indigo-100">Giảm hiệu ứng chuyển động (tiết kiệm pin/máy)</span>
+                    <input id="settingPauseAnim" type="checkbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
+                </label>
+
+                <div class="pt-1 flex flex-wrap gap-2">
+                    <button type="button" onclick="resetBoxAndWheelTurns()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-amber-200 transition">
+                        🔄 Đặt lại lượt Hộp quà &amp; Vòng quay
+                    </button>
+                    <button type="button" onclick="showModeSelectModal(); closeSettingsModal();" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-indigo-100 transition">
+                        🎮 Đổi chế độ
+                    </button>
+                </div>
+
+                <button type="button" onclick="saveSettings()" class="w-full mt-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+                    Lưu &amp; Đồng bộ cài đặt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="installHomeModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-left space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📲</span>
+                    <h3 class="text-lg font-extrabold text-amber-200">Tải ra Màn hình chính</h3>
+                </div>
+                <button type="button" onclick="closeInstallHomeModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+            <p id="installGuideIntro" class="text-xs sm:text-sm text-indigo-100/85 leading-relaxed">
+                Thêm web game ra màn hình chính để mở nhanh như ứng dụng độc lập, ẩn thanh địa chỉ trình duyệt.
+            </p>
+            <div id="installGuideSteps" class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10 text-xs text-indigo-100 space-y-2 leading-relaxed"></div>
+            <button type="button" onclick="closeInstallHomeModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+                Đã hiểu
+            </button>
         </div>
     </div>
 
@@ -779,6 +797,158 @@
         let isSpinningWheel = false;
         let dragState = null;
         let discoveredGames = [];
+        let deferredInstallPrompt = null;
+
+        // --- HỖ TRỢ TẢI / THÊM RA MÀN HÌNH CHÍNH (CHROME & SAFARI) ---
+        function generateAppIconDataUrl(size = 192) {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#1e1b4b');
+                grad.addColorStop(0.55, '#0f172a');
+                grad.addColorStop(1, '#4c1d95');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, size, size, size * 0.22);
+                ctx.fill();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = `800 ${Math.round(size * 0.44)}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🎁', size / 2, size * 0.54);
+                return canvas.toDataURL('image/png');
+            } catch {
+                return '';
+            }
+        }
+
+        function setupPwaManifestAndWorker() {
+            const iconUrl = generateAppIconDataUrl(192);
+            const appleIconLink = document.getElementById('appleTouchIconLink');
+            if (appleIconLink && iconUrl) {
+                appleIconLink.href = iconUrl;
+            }
+
+            try {
+                const startUrl = window.location.href;
+                const manifestObj = {
+                    name: 'Chúc Vui Vẻ — Quà & Xếp Hình',
+                    short_name: 'Chúc Vui Vẻ',
+                    start_url: startUrl,
+                    scope: new URL('./', startUrl).href,
+                    display: 'standalone',
+                    background_color: '#090d16',
+                    theme_color: '#090d16',
+                    icons: iconUrl
+                        ? [
+                            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any' }
+                        ]
+                        : []
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('pwaManifestLink');
+                if (manifestLink) {
+                    manifestLink.href = URL.createObjectURL(manifestBlob);
+                }
+            } catch {}
+
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                try {
+                    const swCode = `
+                        const CACHE_NAME = 'chuc-vui-ve-shell-v1';
+                        self.addEventListener('install', (event) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (event) => {
+                            if (event.request.method !== 'GET') return;
+                            const url = new URL(event.request.url);
+                            if (url.origin === self.location.origin) {
+                                event.respondWith(
+                                    fetch(event.request).catch(() => caches.match(event.request))
+                                );
+                            }
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                } catch {}
+            }
+        }
+
+        function isRunningStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function updateInstallHomeButtonUI() {
+            const btnLabel = document.getElementById('installHomeBtnLabel');
+            if (!btnLabel) return;
+            if (isRunningStandalone()) {
+                btnLabel.textContent = 'Đã trên màn hình chính';
+            } else if (deferredInstallPrompt) {
+                btnLabel.textContent = 'Tải về màn hình chính';
+            } else {
+                btnLabel.textContent = 'Màn hình chính';
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallHomeButtonUI();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallHomeButtonUI();
+        });
+
+        window.handleInstallHomeScreen = async function () {
+            if (deferredInstallPrompt) {
+                try {
+                    deferredInstallPrompt.prompt();
+                    await deferredInstallPrompt.userChoice;
+                } catch {}
+                deferredInstallPrompt = null;
+                updateInstallHomeButtonUI();
+                return;
+            }
+
+            const ua = navigator.userAgent || '';
+            const isIos = /iPhone|iPad|iPod/i.test(ua);
+            const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+            const modal = document.getElementById('installHomeModal');
+            const stepsEl = document.getElementById('installGuideSteps');
+
+            if (isIos || isSafari) {
+                stepsEl.innerHTML = `
+                    <div><strong>1.</strong> Bấm nút <strong>Chia sẻ</strong> (biểu tượng ô vuông có mũi tên hướng lên ở thanh dưới/trên của Safari).</div>
+                    <div><strong>2.</strong> Kéo xuống chọn <strong>Thêm vào MH chính</strong> (<em>Add to Home Screen</em>).</div>
+                    <div><strong>3.</strong> Bấm <strong>Thêm</strong> ở góc trên bên phải — biểu tượng game sẽ nằm ngay trên màn hình chính.</div>
+                `;
+            } else {
+                stepsEl.innerHTML = `
+                    <div><strong>1.</strong> Bấm biểu tượng <strong>⋮ (3 chấm)</strong> ở góc trên bên phải Chrome.</div>
+                    <div><strong>2.</strong> Chọn <strong>Thêm vào màn hình chính</strong> hoặc <strong>Cài đặt ứng dụng</strong> (<em>Install app</em>).</div>
+                    <div><strong>3.</strong> Bấm <strong>Thêm / Cài đặt</strong> để đưa game lên màn hình chính.</div>
+                `;
+            }
+
+            if (modal) modal.classList.remove('hidden');
+        };
+
+        window.closeInstallHomeModal = function () {
+            const modal = document.getElementById('installHomeModal');
+            if (modal) modal.classList.add('hidden');
+        };
 
         function loadLocalState() {
             try {
@@ -2654,6 +2824,8 @@
             if (state.mode === 'wheel') drawWheel();
         });
 
+        setupPwaManifestAndWorker();
+        updateInstallHomeButtonUI();
         createStarfield();
         updateClockAndAtmosphere();
         setInterval(updateClockAndAtmosphere, 30000);
